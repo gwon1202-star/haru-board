@@ -332,6 +332,18 @@ html:not([data-edition=share]) .only-share{display:none}
       <p class="help" id="vDayHelp" style="margin:0 0 10px"></p>
       <div class="row"><button class="pill pri" data-act="testvoice">지금 들어보기</button><button class="pill" data-act="quiet" id="quietBtn">오늘은 쉬는 날</button></div>
       <p class="help" id="vStat" aria-live="polite" style="color:var(--ink)"></p>
+      <div class="form" style="margin-top:12px">
+        <label class="help wide" style="margin:0">목소리 고르기 (이 기기)<select id="vSel" style="display:block;width:100%;margin-top:4px"></select></label>
+        <label class="help" style="margin:0">말 빠르기<input type="range" id="vRate" min="0.75" max="1.2" step="0.05" style="display:block;width:100%;margin-top:6px;min-height:36px"></label>
+        <label class="help" style="margin:0">목소리 높이<input type="range" id="vPitch" min="0.8" max="1.4" step="0.05" style="display:block;width:100%;margin-top:6px;min-height:36px"></label>
+      </div>
+      <p class="help" id="vCount" style="color:var(--ink)"></p>
+      <details style="margin-top:6px"><summary class="help" style="cursor:pointer;min-height:36px;display:flex;align-items:center;color:var(--ink)">더 부드러운 목소리 내려받는 법</summary>
+        <ul class="help" style="padding-left:1.2em;line-height:1.7">
+          <li><b>아이폰·아이패드:</b> 설정 → 손쉬운 사용 → 읽기 및 말하기 → 음성 → 한국어 → '유나' 등에서 <b>향상됨</b> 또는 <b>프리미엄</b> 버전을 내려받아요.</li>
+          <li><b>안드로이드(삼성 포함):</b> 설정에서 '텍스트 음성 변환' 검색 → 기본 엔진을 <b>Google 음성 인식 및 합성</b>으로 → 엔진 설정 → 음성 데이터 설치 → 한국어 → 마음에 드는 목소리를 골라 내려받아요.</li>
+          <li>내려받은 뒤 이 앱을 껐다 켜면 위 목록에 나와요. 목소리는 기기마다 따로 골라요.</li>
+        </ul></details>
       <p class="help">할 일마다 적힌 시간이 되면 목소리로 먼저 알려 줘요. 나가는 시간 10분 전, 5분 전, 정각에도 이름을 불러 알려 줘요. 요일 묶음마다 목소리 안내를 켜고 끌 수 있고, 방학이나 공휴일에는 '오늘은 쉬는 날'을 눌러 주세요.</p>
     </div>
     <div class="blk">
@@ -526,12 +538,24 @@ let ac=null,lastLine='';
 const vstat=t=>{const e=$('#vStat');if(e)e.textContent=t};
 function chime(){try{if(!ac)return;const t=ac.currentTime;[[784,0],[1047,.22]].forEach(([f,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.25,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.6);o.connect(g).connect(ac.destination);o.start(t+d);o.stop(t+d+.7)})}catch(e){}}
 function bubble(text,on){$('#say').hidden=false;$('#sayText').textContent=text;$('#say').classList.toggle('on',!!on)}
-function koVoice(){try{const vs=speechSynthesis.getVoices();return vs.find(v=>/^ko/i.test(v.lang)&&/google/i.test(v.name))||vs.find(v=>/^ko/i.test(v.lang))||null}catch(e){return null}}
+let VS={name:'',rate:.95,pitch:1.1};try{VS=Object.assign(VS,JSON.parse(localStorage.getItem('kb-voice')||'{}'))}catch(e){}
+const saveVS=()=>{try{localStorage.setItem('kb-voice',JSON.stringify(VS))}catch(e){}};
+const koList=()=>{try{return speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang))}catch(e){return[]}};
+const vScore=v=>(/premium|프리미엄/i.test(v.name)?6:0)+(/enhanced|향상|고급|neural|natural|wavenet/i.test(v.name)?4:0)+(/google/i.test(v.name)?2:0)+(/yuna|유나|sora|소라|female|여성/i.test(v.name)?1:0)+(v.localService?0.5:0);
+function koVoice(){const vs=koList();if(!vs.length)return null;const sv=VS.name&&vs.find(v=>v.name===VS.name);return sv||vs.slice().sort((a,b)=>vScore(b)-vScore(a))[0]}
+function renderVoicePick(){
+  const sel=$('#vSel');if(!sel||document.activeElement===sel)return;const vs=koList(),best=koVoice();
+  sel.innerHTML='<option value="">자동 (가장 자연스러운 목소리'+(best&&!VS.name?': '+esc(best.name):'')+')</option>'+vs.map(v=>'<option value="'+esc(v.name)+'">'+esc(v.name)+(vScore(v)>=4?' ★':'')+'</option>').join('');
+  sel.value=VS.name&&vs.some(v=>v.name===VS.name)?VS.name:'';
+  $('#vRate').value=VS.rate;$('#vPitch').value=VS.pitch;
+  $('#vCount').textContent=vs.length?'이 기기에 한국어 목소리가 '+vs.length+'개 있어요.'+(vs.some(v=>vScore(v)>=4)?' ★가 더 자연스러운 목소리예요.':''):'이 기기에서 한국어 목소리를 찾지 못했어요. 아래 방법으로 내려받아 주세요.';
+}
+try{speechSynthesis.addEventListener('voiceschanged',()=>{if($('#ov').classList.contains('on'))renderVoicePick()})}catch(e){}
 async function deviceSay(text){
   if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')return 'none';
   try{
     if(!speechSynthesis.getVoices().length)await new Promise(r=>{speechSynthesis.onvoiceschanged=r;setTimeout(r,1200)});
-    const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.rate=1;u.pitch=1.05;const kv=koVoice();if(kv)u.voice=kv;
+    const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.rate=+VS.rate||.95;u.pitch=+VS.pitch||1.1;const kv=koVoice();if(kv)u.voice=kv;
     speechSynthesis.cancel();
     return await new Promise(r=>{let started=false;u.onstart=()=>{started=true};u.onend=()=>r('ok');u.onerror=e=>r(started?'ok':'error:'+(e.error||''));
       speechSynthesis.speak(u);setTimeout(()=>{if(!started)r(speechSynthesis.speaking?'ok':'silent')},4000);setTimeout(()=>r('ok'),45000)});
@@ -728,6 +752,7 @@ function renderParent(){
   if(ae!==$('#rText'))$('#rText').value=K.reward.text;
   $('#parList').innerHTML=(CFG.parents||[]).map(p=>'<div class="li kidrow"><span class="row" style="gap:8px;flex:1 1 14em"><i class="dot" style="background:'+PC[p.id]+'"></i><input id="pn-'+p.id+'" value="'+esc(p.name)+'" maxlength="8" aria-label="보호자 이름"></span><span class="row"><button class="pill pri" data-act="savepar" data-p="'+p.id+'">저장</button><button class="pill" data-act="togpar" data-p="'+p.id+'" aria-pressed="'+!p.on+'">'+(p.on?'숨기기':'다시 보이기')+'</button></span></div>').join('');
   if(typeof renderSync==='function')renderSync();
+  renderVoicePick();
   $('#pinHelp').textContent=CFG.pin?'비밀번호가 걸려 있어요. 부모 메뉴를 열 때마다 물어봐요. 비워 두고 저장하면 비밀번호가 없어져요.':'아직 비밀번호가 없어요. 아이가 메뉴를 열지 못하게 4자리를 정해 두세요.';
   const q=CFG.voice.quiet===t;$('#quietBtn').textContent=q?'오늘 다시 켜기':'오늘은 쉬는 날';$('#quietBtn').setAttribute('aria-pressed',q);
 }
@@ -816,6 +841,8 @@ function stSaved(s){const h=$('#stHelp');if(h)h.textContent='저장했어요. '+
 function settle(){if(!resort)return;resort=false;sortR(curSteps());renderParent()}
 $('#stList').addEventListener('focusout',()=>setTimeout(()=>{if(!$('#stList').contains(document.activeElement))settle()},300));
 document.addEventListener('change',e=>{
+  if(e.target.id==='vSel'){VS.name=e.target.value;saveVS();speak((calls(CFG.kids)||'안녕')+', 이 목소리 어때? 오늘도 즐겁게 해 보자!',false);return}
+  if(e.target.id==='vRate'||e.target.id==='vPitch'){VS.rate=+$('#vRate').value;VS.pitch=+$('#vPitch').value;saveVS();speak('이 정도 빠르기랑 높이는 어때?',false);return}
   const t=e.target;if(t.id==='pLeave'){const P=curPlan();if(P){P.leave=t.value||'';put('config');$('#dayHelp').textContent='저장했어요. '+(P.leave?dayLabel(P.days)+'에는 '+hm(P.leave)+'에 나가는 시간을 알려 줄게요.':'이 요일들은 나가는 시간 알림을 하지 않아요.')}return}
   if(!t.matches||!(t.matches('.stt')||t.matches('.stl')))return;
   const L=curSteps(),s=L[+t.dataset.i];if(!s)return;
