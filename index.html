@@ -350,7 +350,7 @@ html:not([data-edition=share]) .only-share{display:none}
           <li><b>출발</b>(떠날 때)을 고르고 위치에 <b>회사</b>를 넣어요. 시간 범위는 퇴근 시간대(예: 오후 5시~9시)로, 실행은 <b>즉시 실행</b>으로 정해요.</li>
           <li>동작 추가 → <b>이동 시간 가져오기</b> → 이동 수단(운전 또는 대중교통), 목적지는 <b>집 주소</b>.</li>
           <li>동작 추가 → <b>URL의 콘텐츠 가져오기</b> → URL은 <code>https://ntfy.sh/</code>, 방법은 <b>POST</b>, 요청 본문은 <b>JSON</b>.</li>
-          <li>JSON에 텍스트 항목 2개를 넣어요. <b>topic</b> = 위 받는 주소, <b>message</b> = 보호자 이름(<code class="pnm">아빠</code>)과 한 칸 띄우고 <b>이동 시간</b> 변수.</li>
+          <li>JSON에 텍스트 항목 2개를 넣어요. <b>topic</b> = 위 받는 주소, <b>message</b> 칸에는 글자로 <code><span class="pnm">아빠</span></code>와 띄어쓰기 한 칸만 직접 쓰고, 이어서 키보드 위에 뜨는 초록 시계 모양 <b>이동 시간</b> 버튼을 눌러 넣어요. 완성되면 <code><span class="pnm">아빠</span> [이동 시간]</code>처럼 보여야 해요. '이동 시간'을 글자로 직접 쓰면 안 돼요.</li>
           <li>자동화를 하나 더 만들어요. <b>도착</b> → 위치 <b>집</b> → 즉시 실행 → 같은 <b>URL의 콘텐츠 가져오기</b>에 message만 <code><span class="pnm">아빠</span> 도착</code>.</li>
         </ol>
         <p class="help">다른 보호자 폰도 똑같이 만들고 message 앞을 그 사람 이름으로 바꾸면 돼요(위 '보호자'에 적힌 이름). 보내는 내용은 '아빠 25분' 같은 글자뿐이고 위치 좌표는 보내지 않아요. 아이폰 단축어 자동화는 iOS 17 이상에서 '즉시 실행'을 고를 수 있어요.</p>
