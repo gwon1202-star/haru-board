@@ -209,7 +209,7 @@ html{-webkit-text-size-adjust:100%}
 #awake{font-size:14px;opacity:.85}
 </style>
 <footer class="wrap foot">
-  <span class="row"><button class="ghost" id="wake" data-act="wake"><span>화면 켜두기 · 전체화면</span></button><button class="ghost" id="instBtn" hidden><span>앱으로 설치</span></button></span>
+  <span class="row"><button class="ghost" id="wake" data-act="wake" aria-pressed="false"><span id="wakeL">화면 켜두기 · 전체화면</span></button><button class="ghost" id="instBtn" hidden><span>앱으로 설치</span></button></span>
   <span id="awake"></span>
   <button class="ghost" id="pbtn" aria-label="부모 메뉴"><span id="pbl">부모 메뉴</span></button>
 </footer>
@@ -400,6 +400,7 @@ body[data-mode=evening] .khead h3{color:color-mix(in srgb,var(--kc) 55%,#fff)}
 .ghost{background:var(--card);border:3px solid var(--line);color:var(--ink);box-shadow:0 4px 0 var(--shadow)}
 .ghost span{color:var(--ink)}
 #awake{color:var(--fink)}
+#wake[aria-pressed=true]{background:var(--accent);border-color:var(--accent)}#wake[aria-pressed=true] span{color:#3a2f5b}
 .dlg{background:var(--card);border:4px solid var(--line);box-shadow:0 10px 0 var(--shadow)}
 .pill{background:var(--card);border-color:var(--line);color:var(--ink)}
 .pill.pri{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
@@ -722,7 +723,7 @@ document.addEventListener('click',ev=>{
     if(i<0){const all=stepsFor(K,m).every(s=>d.includes(s.id));
       speak(all?(m==='morning'?nick(K)+' 아침 미션 올클리어! '+call(K)+', 정말 대단해. 오늘 하루도 신나게 보내!':nick(K)+' 오늘 미션 전부 끝! '+call(K)+', 오늘도 정말 멋졌어.'):pick(PRAISE).replace('{c}',call(K)).replace('{g}',given(K)||'친구'),false)}
     return}
-  if(a==='wake'){wake(true);return}
+  if(a==='wake'){if(wantAwake)sleepOk();else wake(true);return}
   if(a==='close'){closeP();return}
   if(a==='leave'){const now=Date.now();HOME[b.dataset.k]={status:'leaving',start:now,eta:now+b.dataset.m*60000,day:ymd(new Date())};renderHome();put('home');b.textContent='보냈어요';return}
   if(a==='arrive'){HOME[b.dataset.k]={status:'home',day:ymd(new Date())};renderHome();put('home');return}
@@ -799,9 +800,16 @@ pb.addEventListener('click',()=>{
 pb.addEventListener('contextmenu',e=>e.preventDefault());
 
 let lock=null,wantAwake=false;
+async function sleepOk(){
+  wantAwake=false;try{localStorage.removeItem('kb-awake')}catch(e){}
+  try{if(lock){const l=lock;lock=null;await l.release()}}catch(e){}
+  try{if(document.fullscreenElement&&document.exitFullscreen)await document.exitFullscreen()}catch(e){}
+  $('#wakeL').textContent='화면 켜두기 · 전체화면';$('#wake').setAttribute('aria-pressed','false');
+  $('#awake').textContent='화면 켜두기를 껐어요. 이제 태블릿 설정대로 화면이 꺼져요.';
+}
 async function wake(user){
   try{if(user&&document.documentElement.requestFullscreen&&!document.fullscreenElement)await document.documentElement.requestFullscreen()}catch(e){}
-  try{if('wakeLock' in navigator){lock=await navigator.wakeLock.request('screen');wantAwake=true;try{localStorage.setItem('kb-awake','1')}catch(x){}$('#awake').textContent='화면이 켜진 채로 있어요';lock.addEventListener('release',()=>{lock=null})}else throw 0}
+  try{if('wakeLock' in navigator){lock=await navigator.wakeLock.request('screen');wantAwake=true;try{localStorage.setItem('kb-awake','1')}catch(x){}$('#awake').textContent='화면이 켜진 채로 있어요';$('#wakeL').textContent='화면 켜두기 끄기';$('#wake').setAttribute('aria-pressed','true');lock.addEventListener('release',()=>{lock=null})}else throw 0}
   catch(e){if(user)$('#awake').textContent='이 화면에선 켜두기가 막혀 있어요. 태블릿 설정에서 화면 꺼짐을 "안 함"으로 해 주세요.'}
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(wantAwake&&!lock)wake(false);renderAll();tick()}});
