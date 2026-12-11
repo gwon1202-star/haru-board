@@ -316,6 +316,11 @@ html:not([data-edition=share]) .only-share{display:none}
       </div>
     </div>
     <div class="blk">
+      <h3>보호자</h3>
+      <div id="parList"></div>
+      <p class="help">집에 맞게 이름을 바꿔요(예: 할머니, 이모). 쓰지 않는 칸은 '숨기기'를 누르면 일정과 귀가 알림에서 빠져요.</p>
+    </div>
+    <div class="blk">
       <h3>부모 비밀번호</h3>
       <div class="row"><input id="pinIn" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="새 비밀번호 4자리" aria-label="부모 비밀번호"><button class="pill pri" data-act="savepin">비밀번호 저장</button></div>
       <p class="help" id="pinHelp"></p>
@@ -336,6 +341,21 @@ html:not([data-edition=share]) .only-share{display:none}
       <div class="row"><button class="pill pri" data-act="newcode">새 가족 코드 만들기</button><button class="pill" data-act="copylink" id="copyBtn" hidden>연결 링크 복사</button><button class="pill" data-act="leavecode" id="leaveBtn" hidden>연결 끊기</button></div>
       <div class="row" style="margin-top:8px"><input id="codeIn" placeholder="받은 코드 (예: AB12-CD34-EF56)" aria-label="가족 코드" style="flex:1 1 220px"><button class="pill" data-act="joincode">이 코드로 연결</button></div>
       <p class="help" id="syncStat" aria-live="polite" style="color:var(--ink)"></p>
+      <details id="iosBox" style="margin-top:12px" hidden>
+        <summary class="jua" style="font-size:20px;cursor:pointer;min-height:44px;display:flex;align-items:center">아이폰 자동 귀가 알림 (단축어)</summary>
+        <p class="help" style="color:var(--ink)">아빠 아이폰의 '단축어' 앱이 회사를 떠나면 애플 지도로 집까지 걸리는 시간을 계산해 보드로 자동으로 보내요. 앱을 켜 두지 않아도 돼요.</p>
+        <div class="row" style="margin:8px 0"><span class="help" style="margin:0;color:var(--ink)">받는 주소(topic)</span><code id="etaTopic" style="font-size:15px;background:var(--chip);padding:6px 10px;border-radius:10px;overflow-wrap:anywhere"></code><button class="pill" data-act="copyeta">복사</button></div>
+        <ol class="help" style="color:var(--ink);padding-left:1.2em;line-height:1.7">
+          <li>아이폰 <b>단축어</b> 앱 → 아래 <b>자동화</b> → 오른쪽 위 <b>+</b></li>
+          <li><b>출발</b>(떠날 때)을 고르고 위치에 <b>회사</b>를 넣어요. 시간 범위는 퇴근 시간대(예: 오후 5시~9시)로, 실행은 <b>즉시 실행</b>으로 정해요.</li>
+          <li>동작 추가 → <b>이동 시간 가져오기</b> → 이동 수단(운전 또는 대중교통), 목적지는 <b>집 주소</b>.</li>
+          <li>동작 추가 → <b>URL의 콘텐츠 가져오기</b> → URL은 <code>https://ntfy.sh/</code>, 방법은 <b>POST</b>, 요청 본문은 <b>JSON</b>.</li>
+          <li>JSON에 텍스트 항목 2개를 넣어요. <b>topic</b> = 위 받는 주소, <b>message</b> = 보호자 이름(<code class="pnm">아빠</code>)과 한 칸 띄우고 <b>이동 시간</b> 변수.</li>
+          <li>자동화를 하나 더 만들어요. <b>도착</b> → 위치 <b>집</b> → 즉시 실행 → 같은 <b>URL의 콘텐츠 가져오기</b>에 message만 <code><span class="pnm">아빠</span> 도착</code>.</li>
+        </ol>
+        <p class="help">다른 보호자 폰도 똑같이 만들고 message 앞을 그 사람 이름으로 바꾸면 돼요(위 '보호자'에 적힌 이름). 보내는 내용은 '아빠 25분' 같은 글자뿐이고 위치 좌표는 보내지 않아요. 아이폰 단축어 자동화는 iOS 17 이상에서 '즉시 실행'을 고를 수 있어요.</p>
+        <div class="row" style="margin-top:8px" id="etaTests"></div>
+      </details>
     </div>
     </div>
     </div>
@@ -419,7 +439,7 @@ input,select{background:var(--card);border-color:var(--line);color:var(--ink)}
 .ov{background:rgba(20,18,60,.45)}
 </style>
 
-<script type="application/json" id="st">{"pin":"","voice":{"quiet":""},"kids":[{"id":"k1","name":"","reward":{"goal":30,"text":"주말에 보드게임 한 판"},"plans":{"morning":[{"id":"pm1","days":[1,2,3,4,5],"voice":true,"leave":"08:30","steps":[{"id":"m1","label":"일어나서 이불 개기","icon":"bed","time":"07:20"},{"id":"m2","label":"세수하고 양치하기","icon":"brush","time":"07:30"},{"id":"m3","label":"옷 갈아입기","icon":"shirt","time":"07:40"},{"id":"m4","label":"아침밥 먹기","icon":"bowl","time":"07:50"},{"id":"m5","label":"알림장·준비물 확인","icon":"note","time":"08:10"},{"id":"m6","label":"책가방 메고 출발","icon":"bag","time":"08:20"}]},{"id":"pm2","days":[6,0],"voice":false,"leave":"","steps":[{"id":"w1","label":"일어나서 이불 개기","icon":"bed","time":"08:30"},{"id":"w2","label":"세수하고 양치하기","icon":"brush","time":"08:40"},{"id":"w3","label":"옷 갈아입기","icon":"shirt","time":"08:50"},{"id":"w4","label":"아침밥 먹기","icon":"bowl","time":"09:00"}]}],"evening":[{"id":"pe1","days":[1,2,3,4,5],"voice":true,"leave":"","steps":[{"id":"e1","label":"손 씻고 가방 정리","icon":"face","time":"15:50"},{"id":"e2","label":"숙제하기","icon":"pencil","time":"17:00"},{"id":"e3","label":"내일 준비물 챙기기","icon":"note","time":"19:20"},{"id":"e4","label":"샤워하기","icon":"bath","time":"19:40"},{"id":"e5","label":"책 읽기 20분","icon":"book","time":"20:20"},{"id":"e6","label":"양치하기","icon":"brush","time":"20:50"},{"id":"e7","label":"불 끄고 자기","icon":"bed","time":"21:10"}]},{"id":"pe2","days":[6,0],"voice":true,"leave":"","steps":[{"id":"x1","label":"장난감 정리","icon":"toys","time":"18:00"},{"id":"x2","label":"샤워하기","icon":"bath","time":"19:40"},{"id":"x3","label":"책 읽기 20분","icon":"book","time":"20:20"},{"id":"x4","label":"양치하기","icon":"brush","time":"21:00"},{"id":"x5","label":"불 끄고 자기","icon":"bed","time":"21:30"}]}]}}],"evSplit":true}</script>
+<script type="application/json" id="st">{"pin":"","voice":{"quiet":""},"kids":[{"id":"k1","name":"","reward":{"goal":30,"text":"주말에 보드게임 한 판"},"plans":{"morning":[{"id":"pm1","days":[1,2,3,4,5],"voice":true,"leave":"08:30","steps":[{"id":"m1","label":"일어나서 이불 개기","icon":"bed","time":"07:20"},{"id":"m2","label":"세수하고 양치하기","icon":"brush","time":"07:30"},{"id":"m3","label":"옷 갈아입기","icon":"shirt","time":"07:40"},{"id":"m4","label":"아침밥 먹기","icon":"bowl","time":"07:50"},{"id":"m5","label":"알림장·준비물 확인","icon":"note","time":"08:10"},{"id":"m6","label":"책가방 메고 출발","icon":"bag","time":"08:20"}]},{"id":"pm2","days":[6,0],"voice":false,"leave":"","steps":[{"id":"w1","label":"일어나서 이불 개기","icon":"bed","time":"08:30"},{"id":"w2","label":"세수하고 양치하기","icon":"brush","time":"08:40"},{"id":"w3","label":"옷 갈아입기","icon":"shirt","time":"08:50"},{"id":"w4","label":"아침밥 먹기","icon":"bowl","time":"09:00"}]}],"evening":[{"id":"pe1","days":[1,2,3,4,5],"voice":true,"leave":"","steps":[{"id":"e1","label":"손 씻고 가방 정리","icon":"face","time":"15:50"},{"id":"e2","label":"숙제하기","icon":"pencil","time":"17:00"},{"id":"e3","label":"내일 준비물 챙기기","icon":"note","time":"19:20"},{"id":"e4","label":"샤워하기","icon":"bath","time":"19:40"},{"id":"e5","label":"책 읽기 20분","icon":"book","time":"20:20"},{"id":"e6","label":"양치하기","icon":"brush","time":"20:50"},{"id":"e7","label":"불 끄고 자기","icon":"bed","time":"21:10"}]},{"id":"pe2","days":[6,0],"voice":true,"leave":"","steps":[{"id":"x1","label":"장난감 정리","icon":"toys","time":"18:00"},{"id":"x2","label":"샤워하기","icon":"bath","time":"19:40"},{"id":"x3","label":"책 읽기 20분","icon":"book","time":"20:20"},{"id":"x4","label":"양치하기","icon":"brush","time":"21:00"},{"id":"x5","label":"불 끄고 자기","icon":"bed","time":"21:30"}]}]}}],"evSplit":true,"parents":[{"id":"mom","name":"엄마","on":true},{"id":"dad","name":"아빠","on":true}]}</script>
 
 <script>
 {
@@ -435,7 +455,10 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const clone=o=>JSON.parse(JSON.stringify(o));
 const ICONS=['bed','face','shirt','bowl','brush','note','bag','pencil','book','bath','pjs','cup','shoes','toys'];
 const KC=['#2fa36b','#8a56e2','#e07b00','#1f8fd1'];
-const PAR={mom:{n:'엄마',c:'#e0457b'},dad:{n:'아빠',c:'#3f7be0'}};
+const PC={mom:'#e0457b',dad:'#3f7be0'};
+const parOf=id=>{const p=(CFG.parents||[]).find(x=>x.id===id)||{name:id==='mom'?'엄마':'아빠',on:true};return{n:p.name,c:PC[id],on:p.on}};
+const pars=()=>(CFG.parents||[]).filter(p=>p.on).map(p=>p.id);
+const subj=n=>n+(jong(n)?'이':'가');
 const DAYS=['일','월','화','수','목','금','토'];
 const ic=(n,c)=>'<svg class="'+(c||'')+'" aria-hidden="true"><use href="#i-'+(ICONS.includes(n)?n:'star')+'"/></svg>';
 const jong=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172&&c%28>0};
@@ -468,6 +491,7 @@ function fixCfg(c){
     if(!split){const e=k.plans.evening;if(e.length===1&&e[0].days.length===7){const p=e[0];p.days=[1,2,3,4,5];e.push({id:'pe2',days:[6,0],voice:p.voice,leave:'',steps:clone(p.steps).map(x=>Object.assign(x,{id:x.id+'w'}))})}}
   });
   c.evSplit=true;
+  const pd={mom:'엄마',dad:'아빠'};c.parents=['mom','dad'].map(id=>{const o=(Array.isArray(c.parents)?c.parents:[]).find(x=>x&&x.id===id)||{};return{id,name:String(o.name||pd[id]).slice(0,8),on:o.on!==false}});
   return c;
 }
 try{const L=JSON.parse(localStorage.getItem(LKEY)||'null');if(L){CFG=L.CFG||CFG;PRG=L.PRG||PRG;HOME=L.HOME||HOME;EVENTS=L.EVENTS||EVENTS;if(L.AT)AT=L.AT}}catch(e){}
@@ -482,7 +506,7 @@ const isDone=(k,m,id)=>{const d=prg().done[k.id];return!!(d&&d[m]&&d[m].includes
 const starsOf=k=>prg().stars[k.id]||0;
 const kidById=id=>CFG.kids.find(k=>k.id===id);
 const colorOf=k=>KC[CFG.kids.indexOf(k)%KC.length];
-function whoInfo(w){if(PAR[w])return PAR[w];const k=kidById(w)||CFG.kids[0];return{n:short(k),c:colorOf(k)}}
+function whoInfo(w){if(PC[w])return parOf(w);const k=kidById(w)||CFG.kids[0];return{n:short(k),c:colorOf(k)}}
 function home(k){const h=HOME[k];return h&&h.status!=='none'&&h.day===ymd(new Date())?h:{status:'none'}}
 const autoMode=()=>{const h=new Date().getHours();return h>=4&&h<14?'morning':'evening'};
 const mode=()=>manual||autoMode();
@@ -608,15 +632,15 @@ function renderClock(){
 }
 function renderHome(){
   const now=Date.now();let out='';
-  for(const k of ['dad','mom']){
+  for(const k of pars().slice().reverse()){
     const h=home(k);if(h.status==='none')continue;
     let msg,p=1;
-    if(h.status==='home'){msg=PAR[k].n+'가 집에 왔어요!'}
+    const W=parOf(k);if(h.status==='home'){msg=esc(subj(W.n))+' 집에 왔어요!'}
     else{const left=Math.ceil((h.eta-now)/60000);p=Math.min(1,Math.max(0,(now-h.start)/(h.eta-h.start)));
-      const at=new Date(h.eta);msg=left>0?PAR[k].n+'가 집에 오고 있어요 · <b>'+hm(pad(at.getHours())+':'+pad(at.getMinutes()))+' 도착</b> · <b>'+left+'분 남았어요</b>':PAR[k].n+'가 <b>곧 도착해요!</b>'}
-    out+='<div class="trip"><div class="who '+k+'">'+PAR[k].n+'</div><div class="msg">'+msg+'</div><div class="road"><svg class="car" viewBox="0 0 80 48" style="left:calc('+(p*100).toFixed(1)+'% - '+(p*96).toFixed(0)+'px)"><use href="#i-car"/></svg><svg class="hs" viewBox="0 0 64 64"><use href="#i-house"/></svg></div></div>';
+      const at=new Date(h.eta);msg=left>0?esc(subj(W.n))+' 집에 오고 있어요 · <b>'+hm(pad(at.getHours())+':'+pad(at.getMinutes()))+' 도착</b> · <b>'+left+'분 남았어요</b>':esc(subj(W.n))+' <b>곧 도착해요!</b>'}
+    out+='<div class="trip"><div class="who '+k+'">'+esc(W.n.slice(0,2))+'</div><div class="msg">'+msg+'</div><div class="road"><svg class="car" viewBox="0 0 80 48" style="left:calc('+(p*100).toFixed(1)+'% - '+(p*96).toFixed(0)+'px)"><use href="#i-car"/></svg><svg class="hs" viewBox="0 0 64 64"><use href="#i-house"/></svg></div></div>';
   }
-  $('#home').innerHTML=out||'<div class="quiet">엄마 아빠가 집에 출발하면 여기에 알려 줄게요.</div>';
+  $('#home').innerHTML=out||(pars().length?'<div class="quiet">'+esc(pars().map(x=>parOf(x).n).join(', '))+(pars().length>1?' 중 누구든 ':'')+'집에 출발하면 여기에 알려 줄게요.</div>':'');
 }
 function renderRoutine(){
   const m=mode(),ks=CFG.kids,many=ks.length>1;document.body.dataset.mode=m;
@@ -643,7 +667,7 @@ function renderSched(){
   const base=new Date();base.setHours(0,0,0,0);
   const days=[0,1,2].map(i=>{const d=new Date(base);d.setDate(d.getDate()+i);return ymd(d)});
   const lab=['오늘','내일','모레'],nm=nowHM();
-  const whos=[...CFG.kids.map(k=>k.id),'mom','dad'];
+  const whos=[...CFG.kids.map(k=>k.id),...pars()];
   $('#cols').innerHTML=whos.map(w=>{const W=whoInfo(w);
     let h='<div class="col"><h3><i class="dot" style="background:'+W.c+'"></i>'+esc(W.n)+'</h3>';
     days.forEach((d,i)=>{const ev=EVENTS.filter(e=>(e.who==='kid'?CFG.kids[0].id:e.who)===w&&e.date===d).sort((a,b)=>a.time.localeCompare(b.time));
@@ -658,12 +682,12 @@ function renderParent(){
   if(CFG.pin&&!unlocked2)return;
   if(!kidById(ekid))ekid=CFG.kids[0].id;
   const K=kidById(ekid);
-  $('#homeCtl').innerHTML=['dad','mom'].map(k=>'<div class="who-row"><b>'+PAR[k].n+'</b><div class="row">'+[15,30,45,60].map(m=>'<button class="pill" data-act="leave" data-k="'+k+'" data-m="'+m+'">'+m+'분 뒤 도착</button>').join('')+'<button class="pill pri" data-act="arrive" data-k="'+k+'">도착</button><button class="pill" data-act="clear" data-k="'+k+'">지우기</button></div></div>').join('');
+  $('#homeCtl').innerHTML=pars().slice().reverse().map(k=>'<div class="who-row"><b>'+esc(parOf(k).n)+'</b><div class="row">'+[15,30,45,60].map(m=>'<button class="pill" data-act="leave" data-k="'+k+'" data-m="'+m+'">'+m+'분 뒤 도착</button>').join('')+'<button class="pill pri" data-act="arrive" data-k="'+k+'">도착</button><button class="pill" data-act="clear" data-k="'+k+'">지우기</button></div></div>').join('');
   const t=ymd(new Date());
   const ev=EVENTS.filter(e=>e.date>=t).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   $('#evList').innerHTML=ev.length?ev.map(e=>'<div class="li"><span><b>'+esc(whoInfo(e.who==='kid'?CFG.kids[0].id:e.who).n)+'</b> '+esc(e.text)+' <span class="sm">'+esc(e.date.slice(5).replace('-','/'))+' '+esc(hm(e.time))+'</span></span><button class="pill" data-act="delev" data-id="'+esc(e.id)+'">삭제</button></div>').join(''):'<div class="none">앞으로 있는 일정이 없어요.</div>';
   const fw=$('#fWho'),cur=fw.value;
-  fw.innerHTML=CFG.kids.map(k=>'<option value="'+esc(k.id)+'">'+esc(short(k))+'</option>').join('')+'<option value="mom">엄마</option><option value="dad">아빠</option>';
+  fw.innerHTML=CFG.kids.map(k=>'<option value="'+esc(k.id)+'">'+esc(short(k))+'</option>').join('')+pars().map(x=>'<option value="'+x+'">'+esc(parOf(x).n)+'</option>').join('');
   if([...fw.options].some(o=>o.value===cur))fw.value=cur;
   $('#kidList').innerHTML=CFG.kids.map(k=>'<div class="li kidrow"><span class="row" style="gap:8px;flex:1 1 14em"><i class="dot" style="background:'+colorOf(k)+'"></i><input id="kn-'+esc(k.id)+'" value="'+esc(k.name)+'" maxlength="10" placeholder="아이 이름" aria-label="아이 이름"></span><span class="row"><button class="pill pri" data-act="savename" data-kid="'+esc(k.id)+'">저장</button><button class="pill" data-act="delkid" data-kid="'+esc(k.id)+'"'+(CFG.kids.length>1?'':' disabled')+'>삭제</button></span></div>').join('');
   $('#ekids').innerHTML=CFG.kids.map(k=>'<button class="pill" data-act="ekid" data-kid="'+esc(k.id)+'" aria-pressed="'+(k.id===ekid)+'">'+esc(given(k)||'아이')+'</button>').join('');
@@ -692,6 +716,8 @@ function renderParent(){
   const ae=document.activeElement;
   if(ae!==$('#rGoal'))$('#rGoal').value=K.reward.goal;
   if(ae!==$('#rText'))$('#rText').value=K.reward.text;
+  $('#parList').innerHTML=(CFG.parents||[]).map(p=>'<div class="li kidrow"><span class="row" style="gap:8px;flex:1 1 14em"><i class="dot" style="background:'+PC[p.id]+'"></i><input id="pn-'+p.id+'" value="'+esc(p.name)+'" maxlength="8" aria-label="보호자 이름"></span><span class="row"><button class="pill pri" data-act="savepar" data-p="'+p.id+'">저장</button><button class="pill" data-act="togpar" data-p="'+p.id+'" aria-pressed="'+!p.on+'">'+(p.on?'숨기기':'다시 보이기')+'</button></span></div>').join('');
+  if(typeof renderSync==='function')renderSync();
   $('#pinHelp').textContent=CFG.pin?'비밀번호가 걸려 있어요. 부모 메뉴를 열 때마다 물어봐요. 비워 두고 저장하면 비밀번호가 없어져요.':'아직 비밀번호가 없어요. 아이가 메뉴를 열지 못하게 4자리를 정해 두세요.';
   const q=CFG.voice.quiet===t;$('#quietBtn').textContent=q?'오늘 다시 켜기':'오늘은 쉬는 날';$('#quietBtn').setAttribute('aria-pressed',q);
 }
@@ -743,6 +769,8 @@ document.addEventListener('click',ev=>{
   if(a==='vday'){const set=b.dataset.set.split(',').map(Number),v=b.dataset.v==='1';
     CFG.kids.forEach(k=>['morning','evening'].forEach(m=>k.plans[m].forEach(p=>{if(p.days.length&&p.days.every(d=>set.includes(d)))p.voice=v})));
     renderParent();put('config');vstat((set.includes(6)?'주말':'평일')+' 목소리 안내를 '+(v?'켰어요.':'껐어요.'));return}
+  if(a==='savepar'){const p=CFG.parents.find(x=>x.id===b.dataset.p),v=($('#pn-'+b.dataset.p).value||'').trim();if(!p||!v)return;p.name=v.slice(0,8);renderAll();renderParent();put('config');return}
+  if(a==='togpar'){const p=CFG.parents.find(x=>x.id===b.dataset.p);if(!p)return;p.on=!p.on;renderAll();renderParent();put('config');return}
   if(a==='pvoice'){const P=curPlan();if(!P)return;P.voice=!P.voice;renderParent();put('config');return}
   if(a==='delplan'){const ps=K.plans[emode];if(ps.length<2)return;if(!arm(b,'한 번 더 누르면 삭제'))return;K.plans[emode]=ps.filter(p=>p.id!==eplan);eplan=null;renderParent();renderRoutine();put('config');return}
   if(a==='delst'){curSteps().splice(+b.dataset.i,1);renderParent();renderRoutine();put('config');return}
@@ -831,7 +859,7 @@ setInterval(()=>{const t=ymd(new Date());if(t!==today){today=t;manual=null}rende
 setTimeout(()=>{if(!CFG.kids.some(k=>k.name)&&!CFG.pin&&!SYNC.code){openP();setTimeout(()=>{try{const i=document.getElementById('kn-'+CFG.kids[0].id);i.scrollIntoView({block:'center'});i.focus();$('#kidHelp').textContent='처음 오셨네요! 아이 이름을 넣고 저장해 주세요. 아이가 여러 명이면 아래에서 추가해요. 이미 가족 코드가 있다면 아래 \'가족 연결\'에 넣어 주세요.'}catch(e){}},300)}},0);
 
 /* ---------- family sync (ntfy.sh, encrypted) ---------- */
-const SYNC={code:'',topic:'',key:null,es:null,dev:'',timer:null,ok:false};
+const SYNC={code:'',topic:'',eta:'',key:null,es:null,dev:'',timer:null,ok:false};
 try{SYNC.dev=localStorage.getItem('kb-dev')||Math.random().toString(36).slice(2,10);localStorage.setItem('kb-dev',SYNC.dev);SYNC.code=localStorage.getItem('kb-family')||''}catch(e){SYNC.dev=Math.random().toString(36).slice(2,10)}
 const NTFY='https://ntfy.sh/';
 const sstat=t=>{const e=$('#syncStat');if(e)e.textContent=t};
@@ -839,7 +867,8 @@ const b64e=u=>{let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);
 const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function sha(t){return new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))}
 async function setupKeys(code){
-  const h=await sha('kinboard-topic:'+code);SYNC.topic='kb'+[...h.slice(0,12)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  const hx=u=>[...u.slice(0,12)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  SYNC.topic='kb'+hx(await sha('kinboard-topic:'+code));SYNC.eta='kb'+hx(await sha('kinboard-eta:'+code));
   SYNC.key=await crypto.subtle.importKey('raw',await sha('kinboard-key:'+code),'AES-GCM',false,['encrypt','decrypt']);
 }
 async function pack(o){
@@ -862,8 +891,31 @@ async function pushNow(){
   catch(e){sstat('보내기에 실패했어요. 인터넷 연결을 확인해 주세요.')}
 }
 function connMsg(){return '가족 연결됨 · 코드 '+SYNC.code}
+function parseDur(t){
+  let h=0,mi=0,ok=false;const c=t.match(/(\d+):(\d{2})/);
+  if(c){h=+c[1];mi=+c[2];ok=true}else{
+    const H=t.match(/(\d+)\s*(시간|hours?|hrs?|h\b)/i),M=t.match(/(\d+)\s*(분|min)/i);
+    if(H){h=+H[1];ok=true}if(M){mi=+M[1];ok=true}
+    if(!ok){const n=t.match(/(\d+)/);if(n){mi=+n[1];ok=true}}}
+  return ok?h*60+mi:0;
+}
+function etaMsg(m){
+  const text=String(m.message||'').trim(),t=(m.time||Date.now()/1000)*1000;
+  if(Date.now()-t>3*3600e3)return;
+  const nm=(CFG.parents||[]).slice().sort((a,b)=>b.name.length-a.name.length).find(p=>text.startsWith(p.name));
+  const who=nm?nm.id:/엄마|mom/i.test(text)?'mom':'dad',cur=HOME[who];
+  if(cur&&cur.src&&cur.src>=m.time)return;
+  const home=/도착|home|arrive/i.test(text),mins=home?0:parseDur(nm?text.slice(nm.name.length):text.replace(/아빠|엄마/g,''));
+  if(!home&&!(mins>0&&mins<600))return;
+  const day=ymd(new Date());
+  HOME[who]=home?{status:'home',day,src:m.time}:{status:'leaving',start:t,eta:t+mins*60000,day,src:m.time};
+  put('home');renderHome();
+  if(Date.now()-t<10*60000){const n=calls(CFG.kids),w=parOf(who).n;
+    speak(home?n+', '+subj(w)+' 왔어! 현관으로 마중 나가 볼까?':n+', '+subj(w)+' 집으로 출발했대! 약 '+mins+'분 뒤에 도착해.',true)}
+}
 async function onMsg(m){
   if(!m||m.event!=='message'||typeof m.message!=='string')return;
+  if(SYNC.eta&&m.topic===SYNC.eta){etaMsg(m);return}
   if(m.message.startsWith('kbhello:')){if(m.message.slice(8)!==SYNC.dev&&Object.values(AT).some(x=>x>0))setTimeout(pushNow,800+Math.random()*2000);return}
   if(!m.message.startsWith('kb1:'))return;
   let st;try{st=await unpack(m.message)}catch(e){return}
@@ -880,11 +932,12 @@ async function connect(){
   if(!SYNC.code){sstat('아직 연결 안 됨. 이 기기에만 저장돼요.');return}
   if(!(window.crypto&&crypto.subtle&&window.CompressionStream&&window.EventSource)){sstat('이 브라우저에서는 가족 연결을 쓸 수 없어요. 크롬 최신 버전에서 열어 주세요.');return}
   try{await setupKeys(SYNC.code)}catch(e){sstat('가족 연결을 준비하지 못했어요. https 주소에서 열어 주세요.');return}
-  SYNC.ok=true;sstat('가족 연결 중…');
+  SYNC.ok=true;sstat('가족 연결 중…');renderSync();
   let got=0;
   try{const r=await fetch(NTFY+SYNC.topic+'/json?poll=1&since=12h');const tx=await r.text();
     for(const line of tx.split('\n')){if(!line.trim())continue;try{const m=JSON.parse(line);if(m.event==='message'&&m.message.startsWith('kb1:'))got++;await onMsg(m)}catch(e){}}}catch(e){}
-  const es=new EventSource(NTFY+SYNC.topic+'/sse');SYNC.es=es;
+  try{const r=await fetch(NTFY+SYNC.eta+'/json?poll=1&since=3h');const tx=await r.text();for(const line of tx.split('\n')){if(!line.trim())continue;try{await onMsg(JSON.parse(line))}catch(e){}}}catch(e){}
+  const es=new EventSource(NTFY+SYNC.topic+','+SYNC.eta+'/sse');SYNC.es=es;
   es.onopen=()=>sstat(connMsg());
   es.onmessage=e=>{try{onMsg(JSON.parse(e.data))}catch(x){}};
   es.onerror=()=>sstat('연결이 잠깐 끊겼어요. 자동으로 다시 연결해요.');
@@ -901,11 +954,14 @@ document.addEventListener('click',async ev=>{
     AT={config:0,events:0,home:0,progress:0};setCode(c);$('#codeIn').value='';renderSync();return}
   if(a==='copylink'){if(!SYNC.code)return;const l=joinLink();try{await navigator.clipboard.writeText(l);sstat('연결 링크를 복사했어요. 아빠 폰으로 보내 주세요.')}catch(e){sstat('이 링크를 아빠 폰으로 보내 주세요: '+l)}return}
   if(a==='leavecode'){setCode('');renderSync();return}
+  if(a==='copyeta'){if(!SYNC.eta)return;try{await navigator.clipboard.writeText(SYNC.eta);sstat('받는 주소를 복사했어요. 단축어의 topic 칸에 붙여 넣어 주세요.')}catch(e){sstat('받는 주소: '+SYNC.eta)}return}
+  if(a==='etatest'){if(!SYNC.eta)return;try{const r=await fetch(NTFY,{method:'POST',body:JSON.stringify({topic:SYNC.eta,message:b.dataset.v})});sstat(r.ok?'시험 알림을 보냈어요. 잠시 뒤 보드 위쪽에 떠요.':'시험 알림을 보내지 못했어요.')}catch(e){sstat('시험 알림을 보내지 못했어요. 인터넷 연결을 확인해 주세요.')}return}
 });
 function renderSync(){
   const e=$('#codeShow');if(!e)return;
   e.textContent=SYNC.code?'우리 가족 코드: '+SYNC.code:'';
   $('#copyBtn').hidden=!SYNC.code;$('#leaveBtn').hidden=!SYNC.code;
+  $('#iosBox').hidden=!SYNC.code;{const ns=(typeof CFG!=='undefined'&&CFG.parents?CFG.parents.filter(p=>p.on):[]);const n0=(ns[ns.length-1]||{name:'아빠'}).name;document.querySelectorAll('.pnm').forEach(e=>e.textContent=n0);$('#etaTests').innerHTML=ns.slice().reverse().map(p=>'<button class="pill" data-act="etatest" data-v="'+esc(p.name)+' 20분">시험: '+esc(p.name)+' 20분</button><button class="pill" data-act="etatest" data-v="'+esc(p.name)+' 도착">시험: '+esc(p.name)+' 도착</button>').join('')}$('#etaTopic').textContent=SYNC.eta||'연결 중…';
 }
 {const h=location.hash;if(h.startsWith('#join=')){const c=decodeURIComponent(h.slice(6)).toUpperCase();history.replaceState(null,'',location.pathname+location.search);if(c&&c!==SYNC.code){AT={config:0,events:0,home:0,progress:0};SYNC.code=c;try{localStorage.setItem('kb-family',c)}catch(e){}}}}
 renderSync();connect();
