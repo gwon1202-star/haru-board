@@ -2,7 +2,11 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="하루 보드">
 <meta name="theme-color" content="#ffd23f">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -127,10 +131,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,select,textarea{-webkit-user-select:text;user-select:text}
 button{touch-action:manipulation}
+header.wrap{padding-top:max(clamp(14px,3vw,32px),env(safe-area-inset-top))}
+footer.wrap{padding-bottom:max(clamp(14px,3vw,32px),env(safe-area-inset-bottom))}
+.ov{padding-top:max(3vh,env(safe-area-inset-top),12px);padding-bottom:max(3vh,env(safe-area-inset-bottom),12px)}
+html{-webkit-text-size-adjust:100%}
 .tadj{min-width:44px;padding:8px 10px}
 .step .tm.cur{background:var(--coral);color:#fff}
-.li .stt{width:8.2em;padding:8px}
-.li .stl{flex:1;min-width:6em;padding:8px}
 .stars{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;margin-top:16px;padding:14px 16px;border-radius:20px;background:light-dark(#fff8e0,#2e2c4a)}
 .stars svg{width:44px;height:44px;grid-row:span 2}
 .stars .rt{font-family:Jua,sans-serif;font-size:20px}
@@ -215,7 +221,19 @@ button{touch-action:manipulation}
 input,select{font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-height:44px}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .form .wide{grid-column:1/-1}
-.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.li>*{min-width:0}
+.sted{display:grid;grid-template-columns:40px minmax(0,1fr);gap:8px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.sted>svg{width:40px;height:40px}
+.sted .stl{width:100%}
+.sted .ctl{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px;align-items:center}
+.sted .stt{width:100%;min-width:0;text-align:center;-webkit-appearance:none;appearance:none}
+.sted .stt:not([value]),.sted .stt[value=""]{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--line) 60%,transparent) 6px 8px)}
+.sted .pill{padding:8px 10px}
+@media(min-width:700px){.sted{grid-template-columns:40px minmax(0,1fr) auto}.sted .ctl{grid-column:auto;grid-template-columns:auto 8.5em auto auto}}
+.kidrow input{width:auto;flex:1 1 9em}
+input,select{max-width:100%}
+input[type=time],input[type=date]{min-width:7.5em}
 .li .sm{color:var(--soft);font-size:14px;white-space:nowrap}
 .icp{display:flex;flex-wrap:wrap;gap:6px}
 .icp button{width:52px;height:52px;border:2px solid var(--line);border-radius:12px;background:none;padding:6px}
@@ -536,12 +554,12 @@ function renderParent(){
   const fw=$('#fWho'),cur=fw.value;
   fw.innerHTML=CFG.kids.map(k=>'<option value="'+esc(k.id)+'">'+esc(short(k))+'</option>').join('')+'<option value="mom">엄마</option><option value="dad">아빠</option>';
   if([...fw.options].some(o=>o.value===cur))fw.value=cur;
-  $('#kidList').innerHTML=CFG.kids.map(k=>'<div class="li"><span class="row" style="gap:8px"><i class="dot" style="background:'+colorOf(k)+'"></i><input id="kn-'+esc(k.id)+'" value="'+esc(k.name)+'" maxlength="10" placeholder="아이 이름" aria-label="아이 이름" style="width:11em"></span><span class="row"><button class="pill pri" data-act="savename" data-kid="'+esc(k.id)+'">저장</button><button class="pill" data-act="delkid" data-kid="'+esc(k.id)+'"'+(CFG.kids.length>1?'':' disabled')+'>삭제</button></span></div>').join('');
+  $('#kidList').innerHTML=CFG.kids.map(k=>'<div class="li kidrow"><span class="row" style="gap:8px;flex:1 1 14em"><i class="dot" style="background:'+colorOf(k)+'"></i><input id="kn-'+esc(k.id)+'" value="'+esc(k.name)+'" maxlength="10" placeholder="아이 이름" aria-label="아이 이름"></span><span class="row"><button class="pill pri" data-act="savename" data-kid="'+esc(k.id)+'">저장</button><button class="pill" data-act="delkid" data-kid="'+esc(k.id)+'"'+(CFG.kids.length>1?'':' disabled')+'>삭제</button></span></div>').join('');
   $('#ekids').innerHTML=CFG.kids.map(k=>'<button class="pill" data-act="ekid" data-kid="'+esc(k.id)+'" aria-pressed="'+(k.id===ekid)+'">'+esc(given(k)||'아이')+'</button>').join('');
   $('#ekids').hidden=CFG.kids.length<2;$('#copyR').hidden=CFG.kids.length<2;
   document.querySelectorAll('[data-act=emode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===emode));
   const L=K.routines[emode];
-  $('#stList').innerHTML=L.map((s,i)=>'<div class="li"><span class="s">'+ic(s.icon)+'<input class="stl" data-i="'+i+'" value="'+esc(s.label)+'" maxlength="16" aria-label="할 일 이름"></span><span class="row"><button class="pill tadj" data-act="tadj" data-i="'+i+'" data-d="-5" aria-label="5분 앞으로">−5분</button><input type="time" class="stt" data-i="'+i+'" value="'+esc(s.time||'')+'" aria-label="할 시간"><button class="pill tadj" data-act="tadj" data-i="'+i+'" data-d="5" aria-label="5분 뒤로">+5분</button><button class="pill" data-act="delst" data-i="'+i+'">삭제</button></span></div>').join('')||'<div class="none">할 일이 없어요.</div>';
+  $('#stList').innerHTML=L.map((s,i)=>'<div class="sted">'+ic(s.icon)+'<input class="stl" data-i="'+i+'" value="'+esc(s.label)+'" maxlength="16" aria-label="할 일 이름"><div class="ctl"><button class="pill tadj" data-act="tadj" data-i="'+i+'" data-d="-5" aria-label="5분 앞으로">−5분</button><input type="time" class="stt" data-i="'+i+'" value="'+esc(s.time||'')+'" aria-label="할 시간"><button class="pill tadj" data-act="tadj" data-i="'+i+'" data-d="5" aria-label="5분 뒤로">+5분</button><button class="pill" data-act="delst" data-i="'+i+'">삭제</button></div></div>').join('')||'<div class="none">할 일이 없어요.</div>';
   if(!$('#nTime').value&&document.activeElement!==$('#nTime')){const last=L.filter(x=>x.time).map(x=>x.time).sort().pop();$('#nTime').value=last?addMin(last,10):(emode==='morning'?'07:30':'16:00')}
   $('#icp').innerHTML=ICONS.map(n=>'<button data-act="pick" data-v="'+n+'" aria-pressed="'+(n===pickIcon)+'" aria-label="'+n+'">'+ic(n)+'</button>').join('');
   const ae=document.activeElement;
