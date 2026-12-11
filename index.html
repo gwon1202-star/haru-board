@@ -323,6 +323,9 @@ html:not([data-edition=share]) .only-share{display:none}
     </div>
     <div class="blk">
       <h3>목소리 안내</h3>
+      <div class="who-row"><b>평일</b><div class="row" id="vWk"></div></div>
+      <div class="who-row"><b>주말</b><div class="row" id="vWe"></div></div>
+      <p class="help" id="vDayHelp" style="margin:0 0 10px"></p>
       <div class="row"><button class="pill pri" data-act="testvoice">지금 들어보기</button><button class="pill" data-act="quiet" id="quietBtn">오늘은 쉬는 날</button></div>
       <p class="help" id="vStat" aria-live="polite" style="color:var(--ink)"></p>
       <p class="help">할 일마다 적힌 시간이 되면 목소리로 먼저 알려 줘요. 나가는 시간 10분 전, 5분 전, 정각에도 이름을 불러 알려 줘요. 요일 묶음마다 목소리 안내를 켜고 끌 수 있고, 방학이나 공휴일에는 '오늘은 쉬는 날'을 눌러 주세요.</p>
@@ -600,6 +603,12 @@ function renderParent(){
   if(P&&document.activeElement!==$('#pLeave'))$('#pLeave').value=P.leave||'';
   $('#pvoice').textContent=P&&P.voice?'목소리 안내 켜짐':'목소리 안내 꺼짐';$('#pvoice').setAttribute('aria-pressed',!!(P&&P.voice));
   $('#delplan').disabled=ps.length<2;
+  for(const [id,set] of [['vWk',[1,2,3,4,5]],['vWe',[6,0]]]){
+    const pl=CFG.kids.flatMap(k=>['morning','evening'].flatMap(m=>k.plans[m])).filter(p=>p.days.length&&p.days.every(d=>set.includes(d)));
+    const on=pl.length&&pl.every(p=>p.voice),off=pl.length&&pl.every(p=>!p.voice);
+    $('#'+id).innerHTML=pl.length?'<button class="pill" data-act="vday" data-set="'+set.join(',')+'" data-v="1" aria-pressed="'+!!on+'">켜기</button><button class="pill" data-act="vday" data-set="'+set.join(',')+'" data-v="0" aria-pressed="'+!!off+'">끄기</button>'+(on||off?'':'<span class="help" style="margin:0">아침·저녁이 서로 달라요</span>'):'<span class="help" style="margin:0">'+(id==='vWe'?'주말':'평일')+'만 쓰는 루틴 묶음이 없어요</span>';
+  }
+  $('#vDayHelp').textContent='평일·주말 목소리를 한 번에 켜고 꺼요. 아침·저녁을 따로 정하려면 아이별 루틴에서 묶음마다 바꿀 수 있어요.';
   $('#splitwk').hidden=!(P&&[1,2,3,4,5].some(d=>P.days.includes(d))&&[6,0].some(d=>P.days.includes(d)));
   $('#stList').innerHTML=L.map((s,i)=>'<div class="sted">'+ic(s.icon)+'<input class="stl" data-i="'+i+'" value="'+esc(s.label)+'" maxlength="16" aria-label="할 일 이름"><div class="ctl"><button class="pill tadj" data-act="tadj" data-i="'+i+'" data-d="-5" aria-label="5분 앞으로">−5분</button><input type="time" class="stt" data-i="'+i+'" value="'+esc(s.time||'')+'" aria-label="할 시간"><button class="pill tadj" data-act="tadj" data-i="'+i+'" data-d="5" aria-label="5분 뒤로">+5분</button><button class="pill" data-act="delst" data-i="'+i+'">삭제</button></div></div>').join('')||'<div class="none">할 일이 없어요.</div>';
   if(!$('#nTime').value&&document.activeElement!==$('#nTime')){const last=L.filter(x=>x.time).map(x=>x.time).sort().pop();$('#nTime').value=last?addMin(last,10):(emode==='morning'?'07:30':'16:00')}
@@ -655,6 +664,9 @@ document.addEventListener('click',ev=>{
   if(a==='splitwk'){settle();const P=curPlan();if(!P)return;const we=P.days.filter(d=>d===6||d===0);if(!we.length||we.length===P.days.length)return;
     P.days=P.days.filter(d=>d!==6&&d!==0);const np={id:'p'+nid(),days:we,voice:P.voice,leave:'',steps:clone(P.steps).map(x=>Object.assign(x,{id:nid()}))};K.plans[emode].push(np);eplan=np.id;renderParent();renderRoutine();put('config');
     $('#dayHelp').textContent='평일과 주말로 나눴어요. 지금은 주말 '+(emode==='morning'?'아침':'저녁')+' 루틴을 고치고 있어요.';return}
+  if(a==='vday'){const set=b.dataset.set.split(',').map(Number),v=b.dataset.v==='1';
+    CFG.kids.forEach(k=>['morning','evening'].forEach(m=>k.plans[m].forEach(p=>{if(p.days.length&&p.days.every(d=>set.includes(d)))p.voice=v})));
+    renderParent();put('config');vstat((set.includes(6)?'주말':'평일')+' 목소리 안내를 '+(v?'켰어요.':'껐어요.'));return}
   if(a==='pvoice'){const P=curPlan();if(!P)return;P.voice=!P.voice;renderParent();put('config');return}
   if(a==='delplan'){const ps=K.plans[emode];if(ps.length<2)return;if(!arm(b,'한 번 더 누르면 삭제'))return;K.plans[emode]=ps.filter(p=>p.id!==eplan);eplan=null;renderParent();renderRoutine();put('config');return}
   if(a==='delst'){curSteps().splice(+b.dataset.i,1);renderParent();renderRoutine();put('config');return}
