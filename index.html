@@ -124,6 +124,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .step .tm.late{background:#ffe1da;color:#c4321b}
 .step.done .tm{visibility:hidden}
 .step.now{border-color:var(--coral);box-shadow:0 0 0 4px color-mix(in srgb,var(--coral) 25%,transparent)}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,select,textarea{-webkit-user-select:text;user-select:text}
+button{touch-action:manipulation}
+.tadj{min-width:44px;padding:8px 10px}
 .step .tm.cur{background:var(--coral);color:#fff}
 .li .stt{width:8.2em;padding:8px}
 .li .stl{flex:1;min-width:6em;padding:8px}
@@ -193,7 +197,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <footer class="wrap foot">
   <span class="row"><button class="ghost" id="wake" data-act="wake"><span>화면 켜두기 · 전체화면</span></button><button class="ghost" id="instBtn" hidden><span>앱으로 설치</span></button></span>
   <span id="awake"></span>
-  <button class="ghost" id="pbtn" aria-label="부모 메뉴 (길게 누르기)"><i class="fill"></i><span>부모 메뉴 · 길게 누르기</span></button>
+  <button class="ghost" id="pbtn" aria-label="부모 메뉴"><span id="pbl">부모 메뉴</span></button>
 </footer>
 
 <style>
@@ -537,7 +541,7 @@ function renderParent(){
   $('#ekids').hidden=CFG.kids.length<2;$('#copyR').hidden=CFG.kids.length<2;
   document.querySelectorAll('[data-act=emode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===emode));
   const L=K.routines[emode];
-  $('#stList').innerHTML=L.map((s,i)=>'<div class="li"><span class="s">'+ic(s.icon)+'<input class="stl" data-i="'+i+'" value="'+esc(s.label)+'" maxlength="16" aria-label="할 일 이름"></span><span class="row"><input type="time" class="stt" data-i="'+i+'" value="'+esc(s.time||'')+'" aria-label="할 시간"><button class="pill" data-act="delst" data-i="'+i+'">삭제</button></span></div>').join('')||'<div class="none">할 일이 없어요.</div>';
+  $('#stList').innerHTML=L.map((s,i)=>'<div class="li"><span class="s">'+ic(s.icon)+'<input class="stl" data-i="'+i+'" value="'+esc(s.label)+'" maxlength="16" aria-label="할 일 이름"></span><span class="row"><button class="pill tadj" data-act="tadj" data-i="'+i+'" data-d="-5" aria-label="5분 앞으로">−5분</button><input type="time" class="stt" data-i="'+i+'" value="'+esc(s.time||'')+'" aria-label="할 시간"><button class="pill tadj" data-act="tadj" data-i="'+i+'" data-d="5" aria-label="5분 뒤로">+5분</button><button class="pill" data-act="delst" data-i="'+i+'">삭제</button></span></div>').join('')||'<div class="none">할 일이 없어요.</div>';
   if(!$('#nTime').value&&document.activeElement!==$('#nTime')){const last=L.filter(x=>x.time).map(x=>x.time).sort().pop();$('#nTime').value=last?addMin(last,10):(emode==='morning'?'07:30':'16:00')}
   $('#icp').innerHTML=ICONS.map(n=>'<button data-act="pick" data-v="'+n+'" aria-pressed="'+(n===pickIcon)+'" aria-label="'+n+'">'+ic(n)+'</button>').join('');
   const ae=document.activeElement;
@@ -548,7 +552,8 @@ function renderParent(){
   for(const m of ['morning','evening'])$('#v'+(m==='morning'?'Morning':'Evening')).innerHTML=VOPT.map(([v,l])=>'<button class="pill" data-act="vset" data-m="'+m+'" data-v="'+v+'" aria-pressed="'+(CFG.voice[m]===v)+'">'+l+'</button>').join('');
   const q=CFG.voice.quiet===t;$('#quietBtn').textContent=q?'오늘 다시 켜기':'오늘은 쉬는 날';$('#quietBtn').setAttribute('aria-pressed',q);
 }
-function renderAll(){renderClock();renderHome();renderRoutine();renderSched();if($('#ov').classList.contains('on'))renderParent()}
+const editing=()=>{const a=document.activeElement;return!!(a&&$('#ov').contains(a)&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))};
+function renderAll(fromTimer){renderClock();renderHome();renderRoutine();renderSched();if(typeof pbLabel==='function')pbLabel();if(!fromTimer&&$('#ov').classList.contains('on')&&!editing())renderParent()}
 
 /* ---------- parent gate ---------- */
 function gateView(){
@@ -557,7 +562,7 @@ function gateView(){
 }
 const drawDots=()=>document.querySelectorAll('#dots i').forEach((d,i)=>d.classList.toggle('f',i<pinBuf.length));
 function openP(){$('#ov').classList.add('on');if(!$('#fDate').value)$('#fDate').value=ymd(new Date());gateView();renderParent()}
-function closeP(){$('#ov').classList.remove('on');unlocked2=false;if(location.hash==='#parent')history.replaceState(null,'',location.pathname+location.search)}
+function closeP(){if(typeof settle==='function')settle();$('#ov').classList.remove('on');unlocked2=false;if(location.hash==='#parent')history.replaceState(null,'',location.pathname+location.search)}
 function arm(b,msg){if(b.dataset.armed){delete b.dataset.armed;return true}b.dataset.armed='1';b.dataset.orig=b.textContent;b.textContent=msg;setTimeout(()=>{if(b.isConnected&&b.dataset.armed){delete b.dataset.armed;b.textContent=b.dataset.orig}},4000);return false}
 
 /* ---------- actions ---------- */
@@ -581,10 +586,11 @@ document.addEventListener('click',ev=>{
   if(a==='arrive'){HOME[b.dataset.k]={status:'home',day:ymd(new Date())};renderHome();put('home');return}
   if(a==='clear'){HOME[b.dataset.k]={status:'none'};renderHome();put('home');return}
   if(a==='delev'){const id=b.dataset.id;EVENTS=EVENTS.filter(e=>e.id!==id);renderSched();renderParent();put('events');return}
-  if(a==='emode'){emode=b.dataset.v;renderParent();return}
-  if(a==='ekid'){ekid=b.dataset.kid;renderParent();return}
+  if(a==='emode'){settle();emode=b.dataset.v;renderParent();return}
+  if(a==='ekid'){settle();ekid=b.dataset.kid;renderParent();return}
   if(a==='pick'){pickIcon=b.dataset.v;renderParent();return}
   if(a==='up'){const L=K.routines[emode],i=+b.dataset.i;[L[i-1],L[i]]=[L[i],L[i-1]];renderParent();renderRoutine();put('config');return}
+  if(a==='tadj'){const L=K.routines[emode],st=L[+b.dataset.i];if(!st)return;st.time=addMin(st.time||(emode==='morning'?'07:30':'16:00'),+b.dataset.d);const inp=document.querySelector('.stt[data-i="'+b.dataset.i+'"]');if(inp)inp.value=st.time;resort=true;renderRoutine();put('config');stSaved(st);return}
   if(a==='delst'){K.routines[emode].splice(+b.dataset.i,1);renderParent();renderRoutine();put('config');return}
   if(a==='addstep'){const v=$('#nLabel').value.trim();if(!v){$('#nLabel').focus();return}
     const t=$('#nTime').value,L=K.routines[emode];
@@ -614,24 +620,30 @@ document.addEventListener('click',ev=>{
     if(pinBuf.length===4){if(pinBuf===CFG.pin){unlocked2=true;gateView();renderParent()}else{pinBuf='';drawDots();$('#gerr').textContent='비밀번호가 달라요'}}
     return}
 });
+let resort=false;
+function stSaved(s){const h=$('#stHelp');if(h)h.textContent='저장했어요. '+(s.time?hm(s.time)+'에 목소리로 알려 줄게요.':'시간을 넣으면 그 시간에 목소리로 알려 줘요.')}
+function settle(){if(!resort)return;resort=false;const K=kidById(ekid);if(K)sortR(K.routines[emode]);renderParent()}
+$('#stList').addEventListener('focusout',()=>setTimeout(()=>{if(!$('#stList').contains(document.activeElement))settle()},300));
 document.addEventListener('change',e=>{
   const t=e.target;if(!t.matches||!(t.matches('.stt')||t.matches('.stl')))return;
   const K=kidById(ekid);if(!K)return;const L=K.routines[emode],s=L[+t.dataset.i];if(!s)return;
   if(t.matches('.stt'))s.time=t.value||'';else{const v=t.value.trim();if(!v){t.value=s.label;return}s.label=v}
-  sortR(L);renderParent();renderRoutine();put('config');
-  vstat('');const h=$('#stHelp');if(h)h.textContent='저장했어요. '+(s.time?hm(s.time)+'에 목소리로 알려 줄게요.':'시간을 넣으면 그 시간에 목소리로 알려 줘요.');
+  resort=true;renderRoutine();put('config');
+  stSaved(s);
 });
 $('#evForm').addEventListener('submit',e=>{e.preventDefault();
   const text=$('#fText').value.trim(),date=$('#fDate').value,time=$('#fTime').value;if(!text||!date||!time)return;
   EVENTS.push({id:'e'+Date.now().toString(36),who:$('#fWho').value,date,time,text});$('#fText').value='';renderSched();renderParent();put('events')});
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeP()});
 
-const pb=$('#pbtn');let holdT=null;
-const hs=()=>{pb.classList.add('hold');holdT=setTimeout(()=>{pb.classList.remove('hold');openP()},1200)};
-const he=()=>{clearTimeout(holdT);pb.classList.remove('hold')};
-pb.addEventListener('pointerdown',hs);['pointerup','pointerleave','pointercancel'].forEach(t=>pb.addEventListener(t,he));
+const pb=$('#pbtn');let taps=0,tapT=null;
+const pbLabel=()=>{$('#pbl').textContent=CFG.pin?'부모 메뉴':'부모 메뉴 · 3번 누르기'};
+pb.addEventListener('click',()=>{
+  if(CFG.pin){openP();return}
+  taps++;clearTimeout(tapT);tapT=setTimeout(()=>{taps=0;pbLabel()},1500);
+  if(taps>=3){taps=0;pbLabel();openP()}else $('#pbl').textContent=(3-taps)+'번 더 누르세요';
+});
 pb.addEventListener('contextmenu',e=>e.preventDefault());
-pb.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openP()}});
 
 let lock=null,wantAwake=false;
 async function wake(user){
@@ -645,7 +657,7 @@ window.addEventListener('hashchange',route);
 
 renderAll();route();
 $('#sound').hidden=false;
-setInterval(()=>{const t=ymd(new Date());if(t!==today){today=t;manual=null}renderAll();tick()},15000);
+setInterval(()=>{const t=ymd(new Date());if(t!==today){today=t;manual=null}renderAll(true);tick()},15000);
 setTimeout(()=>{if(!CFG.kids.some(k=>k.name)&&!CFG.pin&&!SYNC.code){openP();setTimeout(()=>{try{const i=document.getElementById('kn-'+CFG.kids[0].id);i.scrollIntoView({block:'center'});i.focus();$('#kidHelp').textContent='처음 오셨네요! 아이 이름을 넣고 저장해 주세요. 아이가 여러 명이면 아래에서 추가해요. 이미 가족 코드가 있다면 아래 \'가족 연결\'에 넣어 주세요.'}catch(e){}},300)}},0);
 
 /* ---------- family sync (ntfy.sh, encrypted) ---------- */
