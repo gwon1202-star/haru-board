@@ -138,7 +138,7 @@ button{touch-action:manipulation}
 .days button.other{color:var(--soft)}
 .days button.none{border-style:dashed;color:var(--coral)}
 .days button.sun{color:#e0457b}.days button.sun[aria-pressed=true]{color:#ffb3c7}
-#leaveBox[hidden]{display:none}
+#leaveBox[hidden],#splitwk[hidden]{display:none}
 .khead small{font-family:'Gowun Dodum',sans-serif;font-size:14px;color:var(--soft);margin-left:6px}
 header.wrap{padding-top:max(clamp(14px,3vw,32px),env(safe-area-inset-top))}
 footer.wrap{padding-bottom:max(clamp(14px,3vw,32px),env(safe-area-inset-bottom))}
@@ -302,7 +302,7 @@ html:not([data-edition=share]) .only-share{display:none}
         <div class="row" id="eplans" role="group" aria-label="요일 묶음 고르기"></div>
         <div class="days" id="edays" role="group" aria-label="이 묶음에 넣을 요일"></div>
         <p class="help" id="dayHelp" style="color:var(--ink)"></p>
-        <div class="row" style="margin-top:8px"><label class="help" id="leaveBox" style="margin:0">집에서 나가는 시간<input type="time" id="pLeave" style="display:block;margin-top:4px"></label><button class="pill" data-act="pvoice" id="pvoice"></button><button class="pill" data-act="delplan" id="delplan">이 묶음 삭제</button></div>
+        <div class="row" style="margin-top:8px"><label class="help" id="leaveBox" style="margin:0">집에서 나가는 시간<input type="time" id="pLeave" style="display:block;margin-top:4px"></label><button class="pill" data-act="pvoice" id="pvoice"></button><button class="pill" data-act="splitwk" id="splitwk">평일·주말로 나누기</button><button class="pill" data-act="delplan" id="delplan">이 묶음 삭제</button></div>
       </div>
       <div id="stList"></div>
       <p class="help" id="stHelp" style="color:var(--ink)">할 일 이름과 시간을 바로 고칠 수 있어요. 적힌 시간이 되면 목소리로 먼저 알려 줘요.</p>
@@ -340,7 +340,7 @@ html:not([data-edition=share]) .only-share{display:none}
   </div>
 </div>
 
-<script type="application/json" id="st">{"pin":"","voice":{"quiet":""},"kids":[{"id":"k1","name":"","reward":{"goal":30,"text":"주말에 보드게임 한 판"},"plans":{"morning":[{"id":"pm1","days":[1,2,3,4,5],"voice":true,"leave":"08:30","steps":[{"id":"m1","label":"일어나서 이불 개기","icon":"bed","time":"07:20"},{"id":"m2","label":"세수하고 양치하기","icon":"brush","time":"07:30"},{"id":"m3","label":"옷 갈아입기","icon":"shirt","time":"07:40"},{"id":"m4","label":"아침밥 먹기","icon":"bowl","time":"07:50"},{"id":"m5","label":"알림장·준비물 확인","icon":"note","time":"08:10"},{"id":"m6","label":"책가방 메고 출발","icon":"bag","time":"08:20"}]},{"id":"pm2","days":[6,0],"voice":false,"leave":"","steps":[{"id":"w1","label":"일어나서 이불 개기","icon":"bed","time":"08:30"},{"id":"w2","label":"세수하고 양치하기","icon":"brush","time":"08:40"},{"id":"w3","label":"옷 갈아입기","icon":"shirt","time":"08:50"},{"id":"w4","label":"아침밥 먹기","icon":"bowl","time":"09:00"}]}],"evening":[{"id":"pe1","days":[1,2,3,4,5,6,0],"voice":true,"leave":"","steps":[{"id":"e1","label":"손 씻고 가방 정리","icon":"face","time":"15:50"},{"id":"e2","label":"숙제하기","icon":"pencil","time":"17:00"},{"id":"e3","label":"내일 준비물 챙기기","icon":"note","time":"19:20"},{"id":"e4","label":"샤워하기","icon":"bath","time":"19:40"},{"id":"e5","label":"책 읽기 20분","icon":"book","time":"20:20"},{"id":"e6","label":"양치하기","icon":"brush","time":"20:50"},{"id":"e7","label":"불 끄고 자기","icon":"bed","time":"21:10"}]}]}}]}</script>
+<script type="application/json" id="st">{"pin":"","voice":{"quiet":""},"kids":[{"id":"k1","name":"","reward":{"goal":30,"text":"주말에 보드게임 한 판"},"plans":{"morning":[{"id":"pm1","days":[1,2,3,4,5],"voice":true,"leave":"08:30","steps":[{"id":"m1","label":"일어나서 이불 개기","icon":"bed","time":"07:20"},{"id":"m2","label":"세수하고 양치하기","icon":"brush","time":"07:30"},{"id":"m3","label":"옷 갈아입기","icon":"shirt","time":"07:40"},{"id":"m4","label":"아침밥 먹기","icon":"bowl","time":"07:50"},{"id":"m5","label":"알림장·준비물 확인","icon":"note","time":"08:10"},{"id":"m6","label":"책가방 메고 출발","icon":"bag","time":"08:20"}]},{"id":"pm2","days":[6,0],"voice":false,"leave":"","steps":[{"id":"w1","label":"일어나서 이불 개기","icon":"bed","time":"08:30"},{"id":"w2","label":"세수하고 양치하기","icon":"brush","time":"08:40"},{"id":"w3","label":"옷 갈아입기","icon":"shirt","time":"08:50"},{"id":"w4","label":"아침밥 먹기","icon":"bowl","time":"09:00"}]}],"evening":[{"id":"pe1","days":[1,2,3,4,5],"voice":true,"leave":"","steps":[{"id":"e1","label":"손 씻고 가방 정리","icon":"face","time":"15:50"},{"id":"e2","label":"숙제하기","icon":"pencil","time":"17:00"},{"id":"e3","label":"내일 준비물 챙기기","icon":"note","time":"19:20"},{"id":"e4","label":"샤워하기","icon":"bath","time":"19:40"},{"id":"e5","label":"책 읽기 20분","icon":"book","time":"20:20"},{"id":"e6","label":"양치하기","icon":"brush","time":"20:50"},{"id":"e7","label":"불 끄고 자기","icon":"bed","time":"21:10"}]},{"id":"pe2","days":[6,0],"voice":true,"leave":"","steps":[{"id":"x1","label":"장난감 정리","icon":"toys","time":"18:00"},{"id":"x2","label":"샤워하기","icon":"bath","time":"19:40"},{"id":"x3","label":"책 읽기 20분","icon":"book","time":"20:20"},{"id":"x4","label":"양치하기","icon":"brush","time":"21:00"},{"id":"x5","label":"불 끄고 자기","icon":"bed","time":"21:30"}]}]}}],"evSplit":true}</script>
 
 <script>
 {
@@ -372,6 +372,7 @@ const DEF=JSON.parse($('#st').textContent);
 let CFG=clone(DEF),PRG={date:'',done:{},stars:{}},HOME={dad:{status:'none'},mom:{status:'none'}},EVENTS=[];
 let AT={config:0,events:0,home:0,progress:0};
 function fixCfg(c){
+  const split=!!(c&&c.evSplit);
   c=Object.assign(clone(DEF),c||{});
   const ov=Object.assign({morning:'weekday',evening:'daily'},c.voice||{});
   if(!Array.isArray(c.kids)||!c.kids.length){const k=clone(DEF.kids[0]);if(c.kid)k.name=c.kid;if(c.routines){k.routines=c.routines;delete k.plans}if(c.reward)k.reward=c.reward;if(c.voice&&c.voice.leave!==undefined)k.leave=c.voice.leave;c.kids=[k]}
@@ -385,7 +386,9 @@ function fixCfg(c){
     if(!k.plans)k.plans=clone(DEF.kids[0].plans);
     for(const m of ['morning','evening']){if(!Array.isArray(k.plans[m])||!k.plans[m].length)k.plans[m]=clone(DEF.kids[0].plans[m]);k.plans[m].forEach(p=>{p.days=Array.isArray(p.days)?p.days:[];p.steps=Array.isArray(p.steps)?p.steps:[];if(p.voice===undefined)p.voice=true;if(p.leave===undefined)p.leave=''})}
     delete k.routines;delete k.leave;
+    if(!split){const e=k.plans.evening;if(e.length===1&&e[0].days.length===7){const p=e[0];p.days=[1,2,3,4,5];e.push({id:'pe2',days:[6,0],voice:p.voice,leave:'',steps:clone(p.steps).map(x=>Object.assign(x,{id:x.id+'w'}))})}}
   });
+  c.evSplit=true;
   return c;
 }
 try{const L=JSON.parse(localStorage.getItem(LKEY)||'null');if(L){CFG=L.CFG||CFG;PRG=L.PRG||PRG;HOME=L.HOME||HOME;EVENTS=L.EVENTS||EVENTS;if(L.AT)AT=L.AT}}catch(e){}
@@ -587,6 +590,7 @@ function renderParent(){
   $('#ekids').innerHTML=CFG.kids.map(k=>'<button class="pill" data-act="ekid" data-kid="'+esc(k.id)+'" aria-pressed="'+(k.id===ekid)+'">'+esc(given(k)||'아이')+'</button>').join('');
   $('#ekids').hidden=CFG.kids.length<2;$('#copyR').hidden=CFG.kids.length<2;
   document.querySelectorAll('[data-act=emode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===emode));
+  {const cp=curPlan();K.plans[emode]=K.plans[emode].filter(p=>p.days.length||p===cp)}
   const ps=K.plans[emode],P=curPlan(),L=P?P.steps:[];
   $('#eplans').innerHTML=ps.map(p=>'<button class="pill" data-act="eplan" data-p="'+esc(p.id)+'" aria-pressed="'+(p===P)+'">'+esc(dayLabel(p.days))+(p.voice?'':' · 소리 끔')+'</button>').join('')+'<button class="pill" data-act="addplan">+ 요일 묶음 추가</button>';
   $('#edays').innerHTML=ORDER.map(d=>{const o=ps.find(p=>p.days.includes(d));return '<button data-act="eday" data-d="'+d+'" aria-pressed="'+(o===P)+'" class="'+(o===P?'':o?'other':'none')+(d===0?' sun':'')+'" aria-label="'+DOW[d]+'요일">'+DOW[d]+'</button>'}).join('');
@@ -596,6 +600,7 @@ function renderParent(){
   if(P&&document.activeElement!==$('#pLeave'))$('#pLeave').value=P.leave||'';
   $('#pvoice').textContent=P&&P.voice?'목소리 안내 켜짐':'목소리 안내 꺼짐';$('#pvoice').setAttribute('aria-pressed',!!(P&&P.voice));
   $('#delplan').disabled=ps.length<2;
+  $('#splitwk').hidden=!(P&&[1,2,3,4,5].some(d=>P.days.includes(d))&&[6,0].some(d=>P.days.includes(d)));
   $('#stList').innerHTML=L.map((s,i)=>'<div class="sted">'+ic(s.icon)+'<input class="stl" data-i="'+i+'" value="'+esc(s.label)+'" maxlength="16" aria-label="할 일 이름"><div class="ctl"><button class="pill tadj" data-act="tadj" data-i="'+i+'" data-d="-5" aria-label="5분 앞으로">−5분</button><input type="time" class="stt" data-i="'+i+'" value="'+esc(s.time||'')+'" aria-label="할 시간"><button class="pill tadj" data-act="tadj" data-i="'+i+'" data-d="5" aria-label="5분 뒤로">+5분</button><button class="pill" data-act="delst" data-i="'+i+'">삭제</button></div></div>').join('')||'<div class="none">할 일이 없어요.</div>';
   if(!$('#nTime').value&&document.activeElement!==$('#nTime')){const last=L.filter(x=>x.time).map(x=>x.time).sort().pop();$('#nTime').value=last?addMin(last,10):(emode==='morning'?'07:30':'16:00')}
   $('#icp').innerHTML=ICONS.map(n=>'<button data-act="pick" data-v="'+n+'" aria-pressed="'+(n===pickIcon)+'" aria-label="'+n+'">'+ic(n)+'</button>').join('');
@@ -647,6 +652,9 @@ document.addEventListener('click',ev=>{
   if(a==='eplan'){settle();eplan=b.dataset.p;renderParent();return}
   if(a==='addplan'){settle();const P=curPlan();const np={id:'p'+nid(),days:[],voice:P?P.voice:true,leave:P?P.leave||'':'',steps:P?clone(P.steps).map(x=>Object.assign(x,{id:nid()})):[]};K.plans[emode].push(np);eplan=np.id;renderParent();put('config');return}
   if(a==='eday'){const P=curPlan();if(!P)return;const d=+b.dataset.d;if(P.days.includes(d))P.days=P.days.filter(x=>x!==d);else{K.plans[emode].forEach(p=>{p.days=p.days.filter(x=>x!==d)});P.days.push(d)}renderParent();renderRoutine();put('config');return}
+  if(a==='splitwk'){settle();const P=curPlan();if(!P)return;const we=P.days.filter(d=>d===6||d===0);if(!we.length||we.length===P.days.length)return;
+    P.days=P.days.filter(d=>d!==6&&d!==0);const np={id:'p'+nid(),days:we,voice:P.voice,leave:'',steps:clone(P.steps).map(x=>Object.assign(x,{id:nid()}))};K.plans[emode].push(np);eplan=np.id;renderParent();renderRoutine();put('config');
+    $('#dayHelp').textContent='평일과 주말로 나눴어요. 지금은 주말 '+(emode==='morning'?'아침':'저녁')+' 루틴을 고치고 있어요.';return}
   if(a==='pvoice'){const P=curPlan();if(!P)return;P.voice=!P.voice;renderParent();put('config');return}
   if(a==='delplan'){const ps=K.plans[emode];if(ps.length<2)return;if(!arm(b,'한 번 더 누르면 삭제'))return;K.plans[emode]=ps.filter(p=>p.id!==eplan);eplan=null;renderParent();renderRoutine();put('config');return}
   if(a==='delst'){curSteps().splice(+b.dataset.i,1);renderParent();renderRoutine();put('config');return}
