@@ -131,6 +131,15 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,select,textarea{-webkit-user-select:text;user-select:text}
 button{touch-action:manipulation}
+.plans{background:light-dark(#fbf6e6,#2a2945);border-radius:16px;padding:12px;margin-bottom:12px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
+.days button{min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-family:Jua,sans-serif;font-size:19px;padding:0}
+.days button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.days button.other{color:var(--soft)}
+.days button.none{border-style:dashed;color:var(--coral)}
+.days button.sun{color:#e0457b}.days button.sun[aria-pressed=true]{color:#ffb3c7}
+#leaveBox[hidden]{display:none}
+.khead small{font-family:'Gowun Dodum',sans-serif;font-size:14px;color:var(--soft);margin-left:6px}
 header.wrap{padding-top:max(clamp(14px,3vw,32px),env(safe-area-inset-top))}
 footer.wrap{padding-bottom:max(clamp(14px,3vw,32px),env(safe-area-inset-bottom))}
 .ov{padding-top:max(3vh,env(safe-area-inset-top),12px);padding-bottom:max(3vh,env(safe-area-inset-bottom),12px)}
@@ -288,19 +297,24 @@ html:not([data-edition=share]) .only-share{display:none}
       <h3>아이별 루틴 · 보상</h3>
       <div class="row" id="ekids" style="margin-bottom:8px" role="group" aria-label="아이 고르기"></div>
       <div class="row" style="margin-bottom:10px"><button class="pill" data-act="emode" data-v="morning">아침</button><button class="pill" data-act="emode" data-v="evening">저녁</button></div>
+      <div class="plans">
+        <p class="help" style="margin:0 0 6px">요일 묶음 · 요일마다 루틴을 다르게 쓸 수 있어요</p>
+        <div class="row" id="eplans" role="group" aria-label="요일 묶음 고르기"></div>
+        <div class="days" id="edays" role="group" aria-label="이 묶음에 넣을 요일"></div>
+        <p class="help" id="dayHelp" style="color:var(--ink)"></p>
+        <div class="row" style="margin-top:8px"><label class="help" id="leaveBox" style="margin:0">집에서 나가는 시간<input type="time" id="pLeave" style="display:block;margin-top:4px"></label><button class="pill" data-act="pvoice" id="pvoice"></button><button class="pill" data-act="delplan" id="delplan">이 묶음 삭제</button></div>
+      </div>
       <div id="stList"></div>
       <p class="help" id="stHelp" style="color:var(--ink)">할 일 이름과 시간을 바로 고칠 수 있어요. 적힌 시간이 되면 목소리로 먼저 알려 줘요.</p>
       <div class="row" style="margin-top:12px"><input id="nLabel" placeholder="새 할 일 (예: 수학 문제집 2쪽)" maxlength="16" style="flex:1 1 200px" aria-label="새 할 일"><input type="time" id="nTime" aria-label="몇 시까지"></div>
       <div class="icp" id="icp" style="margin-top:8px" role="group" aria-label="그림 고르기"></div>
-      <div class="row" style="margin-top:10px"><button class="pill pri" data-act="addstep">할 일 추가</button><button class="pill" data-act="copyroutine" id="copyR">이 루틴을 다른 아이에게도 복사</button></div>
+      <div class="row" style="margin-top:10px"><button class="pill pri" data-act="addstep">할 일 추가</button><button class="pill" data-act="copyroutine" id="copyR">이 아이의 루틴을 다른 아이에게도 복사</button></div>
       <div class="form" style="margin-top:16px">
-        <label class="help" style="margin:0">집에서 나가는 시간<input type="time" id="kLeave" style="display:block;width:100%;margin-top:4px"></label>
         <label class="help" style="margin:0">목표 별 개수<input type="number" id="rGoal" min="1" max="500" style="display:block;width:100%;margin-top:4px"></label>
         <label class="help wide" style="margin:0">별을 다 모으면 받을 보상<input id="rText" maxlength="30" placeholder="예: 주말에 보드게임 한 판" style="display:block;width:100%;margin-top:4px"></label>
         <button class="pill pri" data-act="savekid">저장</button>
         <button class="pill" data-act="resetstars">별 0개로</button>
       </div>
-      <p class="help">나가는 시간이 비어 있으면 그 아이는 나가는 시간 알림을 하지 않아요.</p>
     </div>
     <div class="blk">
       <h3>부모 비밀번호</h3>
@@ -309,11 +323,9 @@ html:not([data-edition=share]) .only-share{display:none}
     </div>
     <div class="blk">
       <h3>목소리 안내</h3>
-      <div class="who-row"><b>아침</b><div class="row" id="vMorning"></div></div>
-      <div class="who-row"><b>저녁</b><div class="row" id="vEvening"></div></div>
-      <div class="row" style="margin-top:10px"><button class="pill pri" data-act="testvoice">지금 들어보기</button><button class="pill" data-act="quiet" id="quietBtn">오늘은 쉬는 날</button></div>
+      <div class="row"><button class="pill pri" data-act="testvoice">지금 들어보기</button><button class="pill" data-act="quiet" id="quietBtn">오늘은 쉬는 날</button></div>
       <p class="help" id="vStat" aria-live="polite" style="color:var(--ink)"></p>
-      <p class="help">할 일마다 적힌 시간이 되면 목소리로 먼저 알려 줘요. 아이마다 나가는 시간 10분 전, 5분 전, 정각에도 이름을 불러 알려 줘요. 방학이나 공휴일에는 '오늘은 쉬는 날'을 눌러 주세요.</p>
+      <p class="help">할 일마다 적힌 시간이 되면 목소리로 먼저 알려 줘요. 나가는 시간 10분 전, 5분 전, 정각에도 이름을 불러 알려 줘요. 요일 묶음마다 목소리 안내를 켜고 끌 수 있고, 방학이나 공휴일에는 '오늘은 쉬는 날'을 눌러 주세요.</p>
     </div>
     <div class="blk">
       <h3>가족 연결 (선택)</h3>
@@ -328,7 +340,7 @@ html:not([data-edition=share]) .only-share{display:none}
   </div>
 </div>
 
-<script type="application/json" id="st">{"pin":"","voice":{"morning":"weekday","evening":"daily","quiet":""},"kids":[{"id":"k1","name":"","leave":"08:30","reward":{"goal":30,"text":"주말에 보드게임 한 판"},"routines":{"morning":[{"id":"m1","label":"일어나서 이불 개기","icon":"bed","time":"07:20"},{"id":"m2","label":"세수하고 양치하기","icon":"brush","time":"07:30"},{"id":"m3","label":"옷 갈아입기","icon":"shirt","time":"07:40"},{"id":"m4","label":"아침밥 먹기","icon":"bowl","time":"07:50"},{"id":"m5","label":"알림장·준비물 확인","icon":"note","time":"08:10"},{"id":"m6","label":"책가방 메고 출발","icon":"bag","time":"08:20"}],"evening":[{"id":"e1","label":"손 씻고 가방 정리","icon":"face","time":"15:50"},{"id":"e2","label":"숙제하기","icon":"pencil","time":"17:00"},{"id":"e3","label":"내일 준비물 챙기기","icon":"note","time":"19:20"},{"id":"e4","label":"샤워하기","icon":"bath","time":"19:40"},{"id":"e5","label":"책 읽기 20분","icon":"book","time":"20:20"},{"id":"e6","label":"양치하기","icon":"brush","time":"20:50"},{"id":"e7","label":"불 끄고 자기","icon":"bed","time":"21:10"}]}}]}</script>
+<script type="application/json" id="st">{"pin":"","voice":{"quiet":""},"kids":[{"id":"k1","name":"","reward":{"goal":30,"text":"주말에 보드게임 한 판"},"plans":{"morning":[{"id":"pm1","days":[1,2,3,4,5],"voice":true,"leave":"08:30","steps":[{"id":"m1","label":"일어나서 이불 개기","icon":"bed","time":"07:20"},{"id":"m2","label":"세수하고 양치하기","icon":"brush","time":"07:30"},{"id":"m3","label":"옷 갈아입기","icon":"shirt","time":"07:40"},{"id":"m4","label":"아침밥 먹기","icon":"bowl","time":"07:50"},{"id":"m5","label":"알림장·준비물 확인","icon":"note","time":"08:10"},{"id":"m6","label":"책가방 메고 출발","icon":"bag","time":"08:20"}]},{"id":"pm2","days":[6,0],"voice":false,"leave":"","steps":[{"id":"w1","label":"일어나서 이불 개기","icon":"bed","time":"08:30"},{"id":"w2","label":"세수하고 양치하기","icon":"brush","time":"08:40"},{"id":"w3","label":"옷 갈아입기","icon":"shirt","time":"08:50"},{"id":"w4","label":"아침밥 먹기","icon":"bowl","time":"09:00"}]}],"evening":[{"id":"pe1","days":[1,2,3,4,5,6,0],"voice":true,"leave":"","steps":[{"id":"e1","label":"손 씻고 가방 정리","icon":"face","time":"15:50"},{"id":"e2","label":"숙제하기","icon":"pencil","time":"17:00"},{"id":"e3","label":"내일 준비물 챙기기","icon":"note","time":"19:20"},{"id":"e4","label":"샤워하기","icon":"bath","time":"19:40"},{"id":"e5","label":"책 읽기 20분","icon":"book","time":"20:20"},{"id":"e6","label":"양치하기","icon":"brush","time":"20:50"},{"id":"e7","label":"불 끄고 자기","icon":"bed","time":"21:10"}]}]}}]}</script>
 
 <script>
 {
@@ -361,9 +373,19 @@ let CFG=clone(DEF),PRG={date:'',done:{},stars:{}},HOME={dad:{status:'none'},mom:
 let AT={config:0,events:0,home:0,progress:0};
 function fixCfg(c){
   c=Object.assign(clone(DEF),c||{});
-  if(!Array.isArray(c.kids)||!c.kids.length){const k=clone(DEF.kids[0]);if(c.kid)k.name=c.kid;if(c.routines)k.routines=c.routines;if(c.reward)k.reward=c.reward;if(c.voice&&c.voice.leave!==undefined)k.leave=c.voice.leave;c.kids=[k]}
-  c.voice=Object.assign({},DEF.voice,c.voice||{});delete c.kid;delete c.routines;delete c.reward;
-  c.kids.forEach(k=>{k.routines=k.routines||clone(DEF.kids[0].routines);k.reward=k.reward||clone(DEF.kids[0].reward);if(k.leave===undefined)k.leave=''});
+  const ov=Object.assign({morning:'weekday',evening:'daily'},c.voice||{});
+  if(!Array.isArray(c.kids)||!c.kids.length){const k=clone(DEF.kids[0]);if(c.kid)k.name=c.kid;if(c.routines){k.routines=c.routines;delete k.plans}if(c.reward)k.reward=c.reward;if(c.voice&&c.voice.leave!==undefined)k.leave=c.voice.leave;c.kids=[k]}
+  c.voice={quiet:(c.voice&&c.voice.quiet)||''};delete c.kid;delete c.routines;delete c.reward;
+  const W=[1,2,3,4,5],E=[6,0],A=[1,2,3,4,5,6,0];
+  c.kids.forEach(k=>{
+    k.reward=k.reward||clone(DEF.kids[0].reward);
+    if(!k.plans&&k.routines){const r=k.routines;
+      k.plans={morning:[{id:'pm1',days:W,voice:ov.morning!=='off',leave:k.leave||'',steps:r.morning||[]},{id:'pm2',days:E,voice:ov.morning==='daily',leave:'',steps:clone(r.morning||[]).map(x=>Object.assign(x,{id:x.id+'w'}))}],
+        evening:ov.evening==='weekday'?[{id:'pe1',days:W,voice:true,leave:'',steps:r.evening||[]},{id:'pe2',days:E,voice:false,leave:'',steps:clone(r.evening||[]).map(x=>Object.assign(x,{id:x.id+'w'}))}]:[{id:'pe1',days:A,voice:ov.evening!=='off',leave:'',steps:r.evening||[]}]}}
+    if(!k.plans)k.plans=clone(DEF.kids[0].plans);
+    for(const m of ['morning','evening']){if(!Array.isArray(k.plans[m])||!k.plans[m].length)k.plans[m]=clone(DEF.kids[0].plans[m]);k.plans[m].forEach(p=>{p.days=Array.isArray(p.days)?p.days:[];p.steps=Array.isArray(p.steps)?p.steps:[];if(p.voice===undefined)p.voice=true;if(p.leave===undefined)p.leave=''})}
+    delete k.routines;delete k.leave;
+  });
   return c;
 }
 try{const L=JSON.parse(localStorage.getItem(LKEY)||'null');if(L){CFG=L.CFG||CFG;PRG=L.PRG||PRG;HOME=L.HOME||HOME;EVENTS=L.EVENTS||EVENTS;if(L.AT)AT=L.AT}}catch(e){}
@@ -434,18 +456,26 @@ const OPEN=['띵동! 다음 미션 도착!','자, 다음 미션이야!','미션 
 const PRAISE=['우와 {c}, 벌써 했어? 최고야!','역시 우리 {g}! 별 하나 획득!','멋지다 {c}! 이 속도면 오늘 완전 여유롭겠는걸?','짝짝짝! {g} 하나 클리어!','잘했어 {c}! 별이 반짝 늘었어.'];
 const byTime=(a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99');
 const sortR=L=>L.sort(byTime);
+const DOW=['일','월','화','수','목','금','토'],ORDER=[1,2,3,4,5,6,0];
+const dow=()=>new Date().getDay();
+const nid=()=>'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+function dayLabel(days){const d=ORDER.filter(x=>days.includes(x)),k=d.join();if(!d.length)return '요일 없음';if(d.length===7)return '매일';if(k==='1,2,3,4,5')return '평일';if(k==='6,0')return '주말';return d.map(x=>DOW[x]).join('·')}
+const planFor=(k,m,d)=>k.plans[m].find(p=>p.days.includes(d))||null;
+const stepsFor=(k,m)=>{const p=planFor(k,m,dow());return p?p.steps:[]};
+let eplan=null;
+function curPlan(){const K=kidById(ekid);if(!K)return null;const ps=K.plans[emode];let P=ps.find(p=>p.id===eplan);if(!P){P=planFor(K,emode,dow())||ps[0];eplan=P?P.id:null}return P}
+const curSteps=()=>{const P=curPlan();return P?P.steps:[]};
 const stepLine=s=>(LINES[s.icon]?pick(LINES[s.icon]):s.label+' 할 시간이야!');
 
-function allowed(set){const d=new Date().getDay();return set==='daily'||(set==='weekday'&&d>=1&&d<=5)}
 function plan(){
   const out=[];if(CFG.voice.quiet===ymd(new Date()))return out;
   for(const m of ['morning','evening']){
-    if(!allowed(CFG.voice[m]))continue;
     for(const k of CFG.kids){
-      const st=k.routines[m].filter(s=>s.time).slice().sort((a,b)=>a.time.localeCompare(b.time));
-      st.forEach((s,i)=>{const at=s.time;if(m==='morning'&&k.leave&&at>k.leave)return;out.push({id:k.id+':'+m+':'+s.id,at,kind:'step',m,k,s,i,prev:i?st[i-1]:null,next:st[i+1]||null})});
+      const p=planFor(k,m,dow());if(!p||!p.voice)continue;const lv=m==='morning'?p.leave:'';
+      const st=p.steps.filter(s=>s.time).slice().sort((a,b)=>a.time.localeCompare(b.time));
+      st.forEach((s,i)=>{const at=s.time;if(lv&&at>lv)return;out.push({id:k.id+':'+m+':'+s.id,at,kind:'step',m,k,s,i,prev:i?st[i-1]:null,next:st[i+1]||null})});
       if(m==='evening'&&st.length){const l=st[st.length-1];out.push({id:k.id+':night',at:addMin(l.time,20),kind:'night',m,k})}
-      if(m==='morning'&&k.leave)[10,5,0].forEach(n=>out.push({id:k.id+':leave'+n,at:addMin(k.leave,-n),kind:'leave',n,k}));
+      if(lv)[10,5,0].forEach(n=>out.push({id:k.id+':leave'+n,at:addMin(lv,-n),kind:'leave',n,k}));
     }
   }
   return out;
@@ -461,7 +491,7 @@ function compose(due){
     if(!groups.has(key))groups.set(key,{it,kids:[]});
     groups.get(key).kids.push(it.k);
   }
-  const lates=due.filter(it=>it.kind==='step'&&it.prev&&!isDone(it.k,it.m,it.s.id)&&!isDone(it.k,it.m,it.prev.id));
+  const lates=due.filter(it=>it.kind==='step'&&it.prev&&it.prev.time<it.at&&!isDone(it.k,it.m,it.s.id)&&!isDone(it.k,it.m,it.prev.id)&&!due.some(x=>x.kind==='step'&&x.k===it.k&&x.s===it.prev));
   const lg=new Map();for(const it of lates){const k=it.prev.label;if(!lg.has(k))lg.set(k,[]);if(!lg.get(k).includes(it.k))lg.get(k).push(it.k)}
   const pre=[...lg].map(([lab,ks])=>(many?calls(ks)+', ':'')+lab+'부터 먼저 끝내고 오자! 그다음은').join(' ');
   for(const {it,kids} of groups.values()){
@@ -470,7 +500,7 @@ function compose(due){
       const lead=it.i===0?(it.m==='morning'?'좋은 아침, '+names+'! 오늘도 미션 시작해 볼까? ':names+', 다녀왔구나! 오후 미션 시작! '):pre?(many&&!kids.every(k=>lates.some(x=>x.k===k))?names+', ':''):pick(OPEN)+' '+(many?names+', ':'');
       parts.push(lead+stepLine(it.s)+(it.next?' '+say1(it.next.time)+'까지 끝내 보자.':''));
     }else if(it.kind==='leave'){
-      if(it.n===10){const left=kids.reduce((a,k)=>a+k.routines.morning.filter(s=>!isDone(k,'morning',s.id)).length,0);
+      if(it.n===10){const left=kids.reduce((a,k)=>a+stepsFor(k,'morning').filter(s=>!isDone(k,'morning',s.id)).length,0);
         parts.push(names+', 집에서 나가기 10분 전이야! '+(left<=kids.length?'거의 다 했네? 여유 있게 준비하자.':'남은 미션, 같이 후다닥 해 볼까?'))}
       else if(it.n===5)parts.push((many?names+', ':'')+'5분 남았어! 책가방, 물통, 실내화 주머니 챙겼는지 확인!');
       else parts.push('출발 시간! '+names+', 오늘도 신나게 다녀와. 사랑해!');
@@ -514,14 +544,14 @@ function renderRoutine(){
   const nm=nowHM(),isNow=m===autoMode();
   const box=$('#kids');box.className='kids'+(many?' multi':'');
   box.innerHTML=ks.map(k=>{
-    const list=k.routines[m],n=list.filter(s=>isDone(k,m,s.id)).length,g=Math.max(1,+k.reward.goal||30),st=starsOf(k);
+    const pl=planFor(k,m,dow()),list=pl?pl.steps:[],n=list.filter(s=>isDone(k,m,s.id)).length,g=Math.max(1,+k.reward.goal||30),st=starsOf(k);
     const sl=list.slice().sort(byTime);
     const cards=sl.map((s,i)=>{const d=isDone(k,m,s.id),nx=sl.slice(i+1).find(x=>x.time),end=s.time?(nx?nx.time:addMin(s.time,20)):'',late=isNow&&!d&&s.time&&end<=nm,cur=isNow&&!d&&s.time&&s.time<=nm&&end>nm;
       return '<button class="step'+(d?' done':'')+(cur?' now':'')+(d&&pop===k.id+s.id?' pop':'')+'" data-act="step" data-kid="'+esc(k.id)+'" data-id="'+esc(s.id)+'" aria-pressed="'+d+'"><span class="no">'+(i+1)+'</span>'+ic(s.icon,'ic')+'<span class="lb">'+esc(s.label)+'</span>'+(s.time?'<span class="tm'+(late?' late':'')+(cur?' cur':'')+'">'+(cur?'지금 · ':'')+esc(hm(s.time))+'</span>':'<span class="tm">시간 없음</span>')+(d?'<span class="stamp">참<br>잘했어요</span>':'')+'</button>'}).join('');
     const all=list.length>0&&n===list.length;
-    return '<div class="kid" style="--kc:'+colorOf(k)+'">'+(many?'<div class="khead"><h3>'+esc(given(k)||'아이')+'</h3><span>'+n+' / '+list.length+'</span></div>':'<div class="khead"><span>'+n+' / '+list.length+' 완료</span></div>')+
+    return '<div class="kid" style="--kc:'+colorOf(k)+'">'+(many?'<div class="khead"><h3>'+esc(given(k)||'아이')+(pl?'<small>'+esc(dayLabel(pl.days))+'</small>':'')+'</h3><span>'+n+' / '+list.length+'</span></div>':'<div class="khead"><span>'+(pl?esc(dayLabel(pl.days))+' 루틴 · ':'')+n+' / '+list.length+' 완료</span></div>')+
       '<div class="bar"><i style="width:'+(list.length?n/list.length*100:0)+'%"></i></div>'+
-      '<div class="cards'+(many?' compact':'')+'">'+(cards||'<div class="none">할 일이 없어요.</div>')+'</div>'+
+      '<div class="cards'+(many?' compact':'')+'">'+(cards||'<div class="none">오늘은 정해진 '+(m==='morning'?'아침':'저녁')+' 루틴이 없어요.</div>')+'</div>'+
       '<div class="cheer'+(all?' on':'')+'">'+(m==='morning'?'아침 준비 완료! 학교 잘 다녀와요':'오늘 할 일 끝! 푹 자고 내일 만나요')+'</div>'+
       '<div class="stars"><svg aria-hidden="true"><use href="#i-star"/></svg><div class="rt">'+(st>=g?'별 '+st+'개! <b>'+esc(k.reward.text)+'</b> 받을 수 있어요':'별 <b>'+st+'</b> / '+g+(many?'':'개 · 다 모으면 '+esc(k.reward.text)))+'</div><div class="bar"><i style="width:'+Math.min(100,st/g*100)+'%"></i></div></div></div>';
   }).join('');
@@ -542,7 +572,6 @@ function renderSched(){
     });
     return h+'</div>'}).join('');
 }
-const VOPT=[['weekday','주중만'],['daily','매일'],['off','끄기']];
 function renderParent(){
   if(CFG.pin&&!unlocked2)return;
   if(!kidById(ekid))ekid=CFG.kids[0].id;
@@ -558,16 +587,22 @@ function renderParent(){
   $('#ekids').innerHTML=CFG.kids.map(k=>'<button class="pill" data-act="ekid" data-kid="'+esc(k.id)+'" aria-pressed="'+(k.id===ekid)+'">'+esc(given(k)||'아이')+'</button>').join('');
   $('#ekids').hidden=CFG.kids.length<2;$('#copyR').hidden=CFG.kids.length<2;
   document.querySelectorAll('[data-act=emode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===emode));
-  const L=K.routines[emode];
+  const ps=K.plans[emode],P=curPlan(),L=P?P.steps:[];
+  $('#eplans').innerHTML=ps.map(p=>'<button class="pill" data-act="eplan" data-p="'+esc(p.id)+'" aria-pressed="'+(p===P)+'">'+esc(dayLabel(p.days))+(p.voice?'':' · 소리 끔')+'</button>').join('')+'<button class="pill" data-act="addplan">+ 요일 묶음 추가</button>';
+  $('#edays').innerHTML=ORDER.map(d=>{const o=ps.find(p=>p.days.includes(d));return '<button data-act="eday" data-d="'+d+'" aria-pressed="'+(o===P)+'" class="'+(o===P?'':o?'other':'none')+(d===0?' sun':'')+'" aria-label="'+DOW[d]+'요일">'+DOW[d]+'</button>'}).join('');
+  const un=ORDER.filter(d=>!ps.some(p=>p.days.includes(d)));
+  $('#dayHelp').textContent=(P&&P.days.length?dayLabel(P.days)+' '+(emode==='morning'?'아침':'저녁')+' 루틴을 고치고 있어요. 요일을 누르면 이 묶음에 넣거나 뺄 수 있어요.':'이 묶음에 넣을 요일을 눌러 주세요.')+(un.length?' '+un.map(d=>DOW[d]).join('·')+'요일은 '+(emode==='morning'?'아침':'저녁')+' 루틴이 없어요.':'');
+  $('#leaveBox').hidden=emode!=='morning';
+  if(P&&document.activeElement!==$('#pLeave'))$('#pLeave').value=P.leave||'';
+  $('#pvoice').textContent=P&&P.voice?'목소리 안내 켜짐':'목소리 안내 꺼짐';$('#pvoice').setAttribute('aria-pressed',!!(P&&P.voice));
+  $('#delplan').disabled=ps.length<2;
   $('#stList').innerHTML=L.map((s,i)=>'<div class="sted">'+ic(s.icon)+'<input class="stl" data-i="'+i+'" value="'+esc(s.label)+'" maxlength="16" aria-label="할 일 이름"><div class="ctl"><button class="pill tadj" data-act="tadj" data-i="'+i+'" data-d="-5" aria-label="5분 앞으로">−5분</button><input type="time" class="stt" data-i="'+i+'" value="'+esc(s.time||'')+'" aria-label="할 시간"><button class="pill tadj" data-act="tadj" data-i="'+i+'" data-d="5" aria-label="5분 뒤로">+5분</button><button class="pill" data-act="delst" data-i="'+i+'">삭제</button></div></div>').join('')||'<div class="none">할 일이 없어요.</div>';
   if(!$('#nTime').value&&document.activeElement!==$('#nTime')){const last=L.filter(x=>x.time).map(x=>x.time).sort().pop();$('#nTime').value=last?addMin(last,10):(emode==='morning'?'07:30':'16:00')}
   $('#icp').innerHTML=ICONS.map(n=>'<button data-act="pick" data-v="'+n+'" aria-pressed="'+(n===pickIcon)+'" aria-label="'+n+'">'+ic(n)+'</button>').join('');
   const ae=document.activeElement;
-  if(ae!==$('#kLeave'))$('#kLeave').value=K.leave||'';
   if(ae!==$('#rGoal'))$('#rGoal').value=K.reward.goal;
   if(ae!==$('#rText'))$('#rText').value=K.reward.text;
   $('#pinHelp').textContent=CFG.pin?'비밀번호가 걸려 있어요. 부모 메뉴를 열 때마다 물어봐요. 비워 두고 저장하면 비밀번호가 없어져요.':'아직 비밀번호가 없어요. 아이가 메뉴를 열지 못하게 4자리를 정해 두세요.';
-  for(const m of ['morning','evening'])$('#v'+(m==='morning'?'Morning':'Evening')).innerHTML=VOPT.map(([v,l])=>'<button class="pill" data-act="vset" data-m="'+m+'" data-v="'+v+'" aria-pressed="'+(CFG.voice[m]===v)+'">'+l+'</button>').join('');
   const q=CFG.voice.quiet===t;$('#quietBtn').textContent=q?'오늘 다시 켜기':'오늘은 쉬는 날';$('#quietBtn').setAttribute('aria-pressed',q);
 }
 const editing=()=>{const a=document.activeElement;return!!(a&&$('#ov').contains(a)&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))};
@@ -595,7 +630,7 @@ document.addEventListener('click',ev=>{
   if(a==='step'){if(!K)return;const m=mode(),P=prg(),d=doneOf(K,m),id=b.dataset.id,i=d.indexOf(id);
     if(i<0){d.push(id);P.stars[K.id]=(P.stars[K.id]||0)+1;pop=K.id+id}else{d.splice(i,1);P.stars[K.id]=Math.max(0,(P.stars[K.id]||0)-1)}
     renderRoutine();put('progress');
-    if(i<0){const all=K.routines[m].every(s=>d.includes(s.id));
+    if(i<0){const all=stepsFor(K,m).every(s=>d.includes(s.id));
       speak(all?(m==='morning'?nick(K)+' 아침 미션 올클리어! '+call(K)+', 정말 대단해. 오늘 하루도 신나게 보내!':nick(K)+' 오늘 미션 전부 끝! '+call(K)+', 오늘도 정말 멋졌어.'):pick(PRAISE).replace('{c}',call(K)).replace('{g}',given(K)||'친구'),false)}
     return}
   if(a==='wake'){wake(true);return}
@@ -604,32 +639,36 @@ document.addEventListener('click',ev=>{
   if(a==='arrive'){HOME[b.dataset.k]={status:'home',day:ymd(new Date())};renderHome();put('home');return}
   if(a==='clear'){HOME[b.dataset.k]={status:'none'};renderHome();put('home');return}
   if(a==='delev'){const id=b.dataset.id;EVENTS=EVENTS.filter(e=>e.id!==id);renderSched();renderParent();put('events');return}
-  if(a==='emode'){settle();emode=b.dataset.v;renderParent();return}
-  if(a==='ekid'){settle();ekid=b.dataset.kid;renderParent();return}
+  if(a==='emode'){settle();emode=b.dataset.v;eplan=null;renderParent();return}
+  if(a==='ekid'){settle();ekid=b.dataset.kid;eplan=null;renderParent();return}
   if(a==='pick'){pickIcon=b.dataset.v;renderParent();return}
-  if(a==='up'){const L=K.routines[emode],i=+b.dataset.i;[L[i-1],L[i]]=[L[i],L[i-1]];renderParent();renderRoutine();put('config');return}
-  if(a==='tadj'){const L=K.routines[emode],st=L[+b.dataset.i];if(!st)return;st.time=addMin(st.time||(emode==='morning'?'07:30':'16:00'),+b.dataset.d);const inp=document.querySelector('.stt[data-i="'+b.dataset.i+'"]');if(inp)inp.value=st.time;resort=true;renderRoutine();put('config');stSaved(st);return}
-  if(a==='delst'){K.routines[emode].splice(+b.dataset.i,1);renderParent();renderRoutine();put('config');return}
+  if(a==='up'){const L=curSteps(),i=+b.dataset.i;[L[i-1],L[i]]=[L[i],L[i-1]];renderParent();renderRoutine();put('config');return}
+  if(a==='tadj'){const L=curSteps(),st=L[+b.dataset.i];if(!st)return;st.time=addMin(st.time||(emode==='morning'?'07:30':'16:00'),+b.dataset.d);const inp=document.querySelector('.stt[data-i="'+b.dataset.i+'"]');if(inp)inp.value=st.time;resort=true;renderRoutine();put('config');stSaved(st);return}
+  if(a==='eplan'){settle();eplan=b.dataset.p;renderParent();return}
+  if(a==='addplan'){settle();const P=curPlan();const np={id:'p'+nid(),days:[],voice:P?P.voice:true,leave:P?P.leave||'':'',steps:P?clone(P.steps).map(x=>Object.assign(x,{id:nid()})):[]};K.plans[emode].push(np);eplan=np.id;renderParent();put('config');return}
+  if(a==='eday'){const P=curPlan();if(!P)return;const d=+b.dataset.d;if(P.days.includes(d))P.days=P.days.filter(x=>x!==d);else{K.plans[emode].forEach(p=>{p.days=p.days.filter(x=>x!==d)});P.days.push(d)}renderParent();renderRoutine();put('config');return}
+  if(a==='pvoice'){const P=curPlan();if(!P)return;P.voice=!P.voice;renderParent();put('config');return}
+  if(a==='delplan'){const ps=K.plans[emode];if(ps.length<2)return;if(!arm(b,'한 번 더 누르면 삭제'))return;K.plans[emode]=ps.filter(p=>p.id!==eplan);eplan=null;renderParent();renderRoutine();put('config');return}
+  if(a==='delst'){curSteps().splice(+b.dataset.i,1);renderParent();renderRoutine();put('config');return}
   if(a==='addstep'){const v=$('#nLabel').value.trim();if(!v){$('#nLabel').focus();return}
-    const t=$('#nTime').value,L=K.routines[emode];
-    L.push({id:'r'+Date.now().toString(36),label:v,icon:pickIcon==='star'?'note':pickIcon,time:t||''});
+    const t=$('#nTime').value,L=curSteps();if(!curPlan())return;
+    L.push({id:nid(),label:v,icon:pickIcon==='star'?'note':pickIcon,time:t||''});
     sortR(L);
     $('#nLabel').value='';$('#nTime').value='';renderParent();renderRoutine();put('config');return}
   if(a==='copyroutine'){if(!arm(b,'한 번 더 누르면 다른 아이 루틴이 바뀌어요'))return;
-    CFG.kids.forEach(k=>{if(k!==K)k.routines[emode]=clone(K.routines[emode]).map(s=>Object.assign(s,{id:s.id+'-'+k.id.slice(-3)}))});
+    CFG.kids.forEach(k=>{if(k!==K)k.plans[emode]=clone(K.plans[emode]).map(p=>Object.assign(p,{id:'p'+nid(),steps:p.steps.map(x=>Object.assign(x,{id:nid()}))}))});
     renderParent();renderRoutine();put('config');return}
-  if(a==='savekid'){const g=Math.round(+$('#rGoal').value);K.leave=$('#kLeave').value||'';K.reward={goal:g>=1?Math.min(g,500):30,text:$('#rText').value.trim()||'작은 선물'};renderAll();put('config');b.textContent='저장했어요';return}
+  if(a==='savekid'){const g=Math.round(+$('#rGoal').value);K.reward={goal:g>=1?Math.min(g,500):30,text:$('#rText').value.trim()||'작은 선물'};renderAll();put('config');b.textContent='저장했어요';return}
   if(a==='resetstars'){prg().stars[K.id]=0;renderRoutine();put('progress');b.textContent=(given(K)||'아이')+' 별 0개로 바꿨어요';return}
   if(a==='savename'){const inp=document.getElementById('kn-'+K.id);K.name=(inp?inp.value:'').trim();renderAll();put('config');return}
   if(a==='addkid'){const v=$('#newKid').value.trim();if(!v){$('#newKid').focus();return}
     if(CFG.kids.length>=4){$('#kidHelp').textContent='아이는 4명까지 넣을 수 있어요.';return}
-    const nk={id:'k'+Date.now().toString(36),name:v,leave:CFG.kids[0].leave||'08:30',reward:clone(DEF.kids[0].reward),routines:clone(DEF.kids[0].routines)};
+    const nk={id:'k'+Date.now().toString(36),name:v,reward:clone(DEF.kids[0].reward),plans:clone(DEF.kids[0].plans)};
     CFG.kids.push(nk);ekid=nk.id;$('#newKid').value='';renderAll();put('config');return}
   if(a==='delkid'){if(CFG.kids.length<2)return;if(!arm(b,'한 번 더 누르면 삭제'))return;
     CFG.kids=CFG.kids.filter(k=>k!==K);EVENTS=EVENTS.filter(e=>e.who!==K.id);ekid=CFG.kids[0].id;renderAll();put('config');put('events');return}
   if(a==='savepin'){const p=$('#pinIn').value.trim();if(p&&!/^\d{4}$/.test(p)){$('#pinHelp').textContent='숫자 4자리로 넣어 주세요. 비워 두고 저장하면 비밀번호가 없어져요.';return}
     CFG.pin=p;$('#pinIn').value='';renderParent();put('config');return}
-  if(a==='vset'){CFG.voice[b.dataset.m]=b.dataset.v;renderParent();put('config');return}
   if(a==='testvoice'){speak(pick(OPEN)+' '+calls(CFG.kids)+', 치카치카 출동! 이 사이 세균 대장을 물리치러 가자.',true);return}
   if(a==='quiet'){const t=ymd(new Date());CFG.voice.quiet=CFG.voice.quiet===t?'':t;renderParent();put('config');return}
   if(a==='pin'){const v=b.dataset.v;
@@ -640,11 +679,12 @@ document.addEventListener('click',ev=>{
 });
 let resort=false;
 function stSaved(s){const h=$('#stHelp');if(h)h.textContent='저장했어요. '+(s.time?hm(s.time)+'에 목소리로 알려 줄게요.':'시간을 넣으면 그 시간에 목소리로 알려 줘요.')}
-function settle(){if(!resort)return;resort=false;const K=kidById(ekid);if(K)sortR(K.routines[emode]);renderParent()}
+function settle(){if(!resort)return;resort=false;sortR(curSteps());renderParent()}
 $('#stList').addEventListener('focusout',()=>setTimeout(()=>{if(!$('#stList').contains(document.activeElement))settle()},300));
 document.addEventListener('change',e=>{
-  const t=e.target;if(!t.matches||!(t.matches('.stt')||t.matches('.stl')))return;
-  const K=kidById(ekid);if(!K)return;const L=K.routines[emode],s=L[+t.dataset.i];if(!s)return;
+  const t=e.target;if(t.id==='pLeave'){const P=curPlan();if(P){P.leave=t.value||'';put('config');$('#dayHelp').textContent='저장했어요. '+(P.leave?dayLabel(P.days)+'에는 '+hm(P.leave)+'에 나가는 시간을 알려 줄게요.':'이 요일들은 나가는 시간 알림을 하지 않아요.')}return}
+  if(!t.matches||!(t.matches('.stt')||t.matches('.stl')))return;
+  const L=curSteps(),s=L[+t.dataset.i];if(!s)return;
   if(t.matches('.stt'))s.time=t.value||'';else{const v=t.value.trim();if(!v){t.value=s.label;return}s.label=v}
   resort=true;renderRoutine();put('config');
   stSaved(s);
