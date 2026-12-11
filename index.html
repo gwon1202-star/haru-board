@@ -342,7 +342,7 @@ html:not([data-edition=share]) .only-share{display:none}
       <div class="row" style="margin-top:8px"><input id="codeIn" placeholder="받은 코드 (예: AB12-CD34-EF56)" aria-label="가족 코드" style="flex:1 1 220px"><button class="pill" data-act="joincode">이 코드로 연결</button></div>
       <p class="help" id="syncStat" aria-live="polite" style="color:var(--ink)"></p>
       <details id="iosBox" style="margin-top:12px" hidden>
-        <summary class="jua" style="font-size:20px;cursor:pointer;min-height:44px;display:flex;align-items:center">아이폰 자동 귀가 알림 (단축어)</summary>
+        <summary class="jua" style="font-size:20px;cursor:pointer;min-height:44px;display:flex;align-items:center">자동 귀가 알림 (아이폰·안드로이드)</summary>
         <p class="help" style="color:var(--ink)">아빠 아이폰의 '단축어' 앱이 회사를 떠나면 애플 지도로 집까지 걸리는 시간을 계산해 보드로 자동으로 보내요. 앱을 켜 두지 않아도 돼요.</p>
         <div class="row" style="margin:8px 0"><span class="help" style="margin:0;color:var(--ink)">받는 주소(topic)</span><code id="etaTopic" style="font-size:15px;background:var(--chip);padding:6px 10px;border-radius:10px;overflow-wrap:anywhere"></code><button class="pill" data-act="copyeta">복사</button></div>
         <ol class="help" style="color:var(--ink);padding-left:1.2em;line-height:1.7">
@@ -354,6 +354,16 @@ html:not([data-edition=share]) .only-share{display:none}
           <li>자동화를 하나 더 만들어요. <b>도착</b> → 위치 <b>집</b> → 즉시 실행 → 같은 <b>URL의 콘텐츠 가져오기</b>에 message만 <code><span class="pnm">아빠</span> 도착</code>.</li>
         </ol>
         <p class="help">다른 보호자 폰도 똑같이 만들고 message 앞을 그 사람 이름으로 바꾸면 돼요(위 '보호자'에 적힌 이름). 보내는 내용은 '아빠 25분' 같은 글자뿐이고 위치 좌표는 보내지 않아요. 아이폰 단축어 자동화는 iOS 17 이상에서 '즉시 실행'을 고를 수 있어요.</p>
+        <h4 class="jua" style="font-size:18px;margin:14px 0 4px">안드로이드 폰이면</h4>
+        <p class="help" style="color:var(--ink)">안드로이드에는 단축어 같은 기본 앱이 없어서, 무료 자동화 앱 <b>MacroDroid</b>(플레이스토어)를 써요. 실시간 교통 계산은 안 되고, 평소 걸리는 시간을 직접 적어 둬요.</p>
+        <ol class="help" style="color:var(--ink);padding-left:1.2em;line-height:1.7">
+          <li>MacroDroid 설치 → <b>매크로 추가</b>.</li>
+          <li><b>트리거</b>: 위치 → <b>지오펜스(지역)</b> → 회사 위치를 고르고 <b>지역을 벗어날 때</b>.</li>
+          <li><b>동작</b>: <b>HTTP 요청</b> → 방법 <b>POST</b>, URL <code>https://ntfy.sh/</code>, 내용 유형 <code>application/json</code>, 본문 <code>{"topic":"받는 주소","message":"<span class="pnm">아빠</span> 40분"}</code> (40분은 평소 퇴근 시간으로 바꿔요).</li>
+          <li><b>제약</b>(선택): 요일·시간대를 퇴근 시간으로 정해요.</li>
+          <li>매크로를 하나 더 만들어요. 트리거는 집 위치에 <b>들어올 때</b>, 본문 message는 <code><span class="pnm">아빠</span> 도착</code>.</li>
+          <li>폰 설정에서 MacroDroid 위치 권한을 <b>항상 허용</b>, 배터리 사용을 <b>제한 없음(최적화 제외)</b>로 바꿔요.</li>
+        </ol>
         <div class="row" style="margin-top:8px" id="etaTests"></div>
       </details>
     </div>
